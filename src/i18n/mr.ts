@@ -83,7 +83,7 @@ export const mr: Dict = {
   helplineLine: "सायबर फसवणूक हेल्पलाइन",
   stop: "थांबवा",
   deleteItem: "पुसा",
-  keyboardHint: "कीबोर्डवर: Space दाबून धरा",
+  keyboardHint: "दाबून धरा आणि बोला, या पानावर कुठूनही",
   servicesTitle: "काय चालू आहे",
   svcStt: "आवाजातून मजकूर (Sarvam)",
   svcLlm: "AI तपासणी",

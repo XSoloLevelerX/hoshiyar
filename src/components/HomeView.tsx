@@ -61,9 +61,19 @@ export function HomeView({
 
       <HoldButton active={recording} level={level} seconds={seconds} onStart={onStart} onEnd={onEnd} />
 
-      <p className="min-h-[2rem] w-full text-center text-xl font-semibold text-calm-800" aria-live="polite">
-        {recording ? interim || t.holdRelease : <span className="hidden text-base font-normal text-stone-600 sm:inline">{t.keyboardHint}</span>}
-      </p>
+      <div className="min-h-[2.5rem] w-full" aria-live="polite">
+        {recording ? (
+          <p className="rounded-3xl bg-white px-6 py-5 text-left text-3xl font-semibold leading-snug text-ink shadow-sm ring-1 ring-calm-100">
+            {interim ? interim : <span className="text-stone-500">{t.holdRelease}</span>}
+            <span className="ml-1 inline-block h-8 w-[3px] translate-y-1 animate-caret bg-violet-500" aria-hidden="true" />
+          </p>
+        ) : (
+          <p className="hidden items-center justify-center gap-2 text-base text-stone-600 sm:flex">
+            <kbd className="rounded-lg border border-b-4 border-calm-100 bg-white px-3 py-1 font-sans text-sm font-semibold text-ink shadow-sm">Space</kbd>
+            {t.keyboardHint}
+          </p>
+        )}
+      </div>
 
       <div className="flex w-full flex-col gap-3">
         <input

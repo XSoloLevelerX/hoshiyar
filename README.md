@@ -6,13 +6,15 @@ Older parents and first-time UPI users in India get "CBI digital arrest", "KYC e
 
 <p>
   <img src="docs/screenshots/2-home.png" width="200" alt="Home screen with the hold-to-talk button">
+  <img src="docs/screenshots/2b-listening.png" width="200" alt="Listening: the flow bar with a live waveform and the words streaming in">
   <img src="docs/screenshots/3-result-danger.png" width="200" alt="Red result: digital arrest scam">
   <img src="docs/screenshots/4-result-careful.png" width="200" alt="Amber result: suspicious call">
   <img src="docs/screenshots/5-result-safe.png" width="200" alt="Green result: safe call">
 </p>
 
 ## Features
-- Hold-to-talk in Hindi, Hinglish, Marathi, Tamil, Bengali, English; "Type instead" fallback; voice-note upload (keys mode)
+- Hold-to-talk, dictation style: the mic turns into a flow bar with a live waveform and your words stream in as you speak; hold Space anywhere on a keyboard
+- Speaks Hindi, Hinglish, Marathi, Tamil, Bengali, English; "Type instead" fallback; voice-note upload (keys mode)
 - Red / amber / green verdict with icon + word, red-flag phrases, advice **spoken automatically** in your language
 - One-tap WhatsApp alert (`wa.me`) and Call 1930; history in your browser only
 - Robust to noise and misheard words: fuzzy multi-script keyword spotter, SNR and confidence gates; "unsure" is never green

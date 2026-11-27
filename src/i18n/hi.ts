@@ -83,7 +83,7 @@ export const hi: Dict = {
   helplineLine: "साइबर ठगी हेल्पलाइन",
   stop: "रोकें",
   deleteItem: "मिटाएं",
-  keyboardHint: "कीबोर्ड पर: Space दबाकर रखें",
+  keyboardHint: "दबाकर रखें और बोलें, इस पेज पर कहीं से भी",
   servicesTitle: "क्या चालू है",
   svcStt: "बोली से टेक्स्ट (Sarvam)",
   svcLlm: "AI जांच",

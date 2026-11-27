@@ -1,9 +1,13 @@
 "use client";
 
-import type { KeyboardEvent, PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { MAX_DURATION_MS } from "@/core";
 import { useI18n } from "./I18nProvider";
 import { MicIcon } from "./icons";
+
+const BARS = 28;
+/** Bars barely move below this level, so we fall back to an idle wave (e.g. Android, where levels are not measured). */
+const QUIET = 0.02;
 
 interface HoldButtonProps {
   active: boolean;
@@ -14,80 +18,120 @@ interface HoldButtonProps {
   onEnd: () => void;
 }
 
-/** Giant hold-to-talk button: pointer (touch/mouse) or keyboard (hold Space or Enter). */
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName);
+}
+
+/**
+ * Hold-to-talk in the style of a dictation "flow bar": a big round mic at rest that turns into
+ * a dark pill with a live waveform while held. Works with touch, mouse, and holding Space
+ * anywhere on the page (or Space/Enter on the button itself).
+ */
 export function HoldButton({ active, level, seconds, disabled, onStart, onEnd }: HoldButtonProps) {
   const { t } = useI18n();
   const maxSeconds = MAX_DURATION_MS / 1000;
+  const [history, setHistory] = useState<number[]>(() => Array<number>(BARS).fill(0));
+  const latest = useRef({ active, disabled, onStart, onEnd });
+  latest.current = { active, disabled, onStart, onEnd };
 
-  const down = (e: PointerEvent<HTMLButtonElement>) => {
+  // Scrolling waveform: newest level on the right.
+  useEffect(() => {
+    if (!active) {
+      setHistory(Array<number>(BARS).fill(0));
+      return;
+    }
+    setHistory((prev) => [...prev.slice(1), level]);
+  }, [level, active]);
+
+  // Hold Space anywhere (not while typing or on another control), like a dictation hotkey.
+  useEffect(() => {
+    const down = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== " " || e.repeat || isTypingTarget(e.target) || latest.current.disabled) return;
+      e.preventDefault();
+      latest.current.onStart();
+    };
+    const up = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== " " || isTypingTarget(e.target)) return;
+      e.preventDefault();
+      if (latest.current.active) latest.current.onEnd();
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
+
+  const pointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (disabled) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     onStart();
   };
-  const up = () => {
+  const release = () => {
     if (active) onEnd();
   };
   const keyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if ((e.key === " " || e.key === "Enter") && !e.repeat && !disabled) {
       e.preventDefault();
+      e.stopPropagation();
       onStart();
     }
   };
   const keyUp = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
-      up();
+      e.stopPropagation();
+      release();
     }
   };
 
+  const measured = history.some((v) => v > QUIET);
+
   return (
-    <div className="relative flex items-center justify-center py-6">
-      {!active && <span className="absolute h-56 w-56 animate-breathe rounded-full bg-calm-600/20" aria-hidden="true" />}
-      {active && (
-        <>
-          <span className="absolute h-56 w-56 animate-pulsering rounded-full bg-red-500/40" aria-hidden="true" />
-          <span
-            className="absolute h-56 w-56 rounded-full bg-red-500/30 transition-transform duration-75"
-            style={{ transform: `scale(${1 + level * 0.55})` }}
-            aria-hidden="true"
-          />
-        </>
-      )}
+    <div className="relative flex h-60 w-full items-center justify-center">
+      {!active && <span className="absolute h-56 w-56 animate-breathe rounded-full bg-violet-400/25" aria-hidden="true" />}
       <button
         type="button"
-        className={`hold-button relative z-10 flex h-56 w-56 flex-col items-center justify-center gap-2 rounded-full text-center text-2xl font-extrabold leading-tight text-white shadow-xl ring-8 transition ${
-          active ? "scale-105 bg-gradient-to-b from-red-600 to-red-800 ring-red-200" : "bg-gradient-to-b from-calm-600 to-calm-800 ring-calm-100 hover:from-calm-700"
-        } disabled:opacity-60`}
+        className={`hold-button relative z-10 flex items-center justify-center text-white shadow-2xl transition-all duration-300 ease-out disabled:opacity-60 ${
+          active
+            ? "h-28 w-full max-w-sm gap-4 rounded-full bg-calm-800 px-6 ring-4 ring-violet-300/70"
+            : "h-56 w-56 flex-col gap-2 rounded-full bg-gradient-to-b from-calm-600 to-calm-800 ring-8 ring-calm-100 hover:to-calm-700"
+        }`}
         aria-label={t.micHoldLabel}
         aria-pressed={active}
         disabled={disabled}
-        onPointerDown={down}
-        onPointerUp={up}
-        onPointerCancel={up}
+        onPointerDown={pointerDown}
+        onPointerUp={release}
+        onPointerCancel={release}
         onKeyDown={keyDown}
         onKeyUp={keyUp}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <MicIcon size={56} />
-        <span className="px-4">{active ? t.holdActive : t.holdToTalk}</span>
-        {active && (
-          <span className="text-lg font-semibold tabular-nums" aria-hidden="true">
-            {seconds}/{maxSeconds} {t.secondsLabel}
-          </span>
+        {active ? (
+          <>
+            <span className="flex h-3 w-3 shrink-0 animate-pulse rounded-full bg-red-500" aria-hidden="true" />
+            <span className="flex h-16 flex-1 items-center justify-center gap-[3px]" role="meter" aria-label={t.levelLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)}>
+              {history.map((v, i) => (
+                <span
+                  key={i}
+                  className={`w-[5px] rounded-full bg-white/90 ${measured ? "transition-[height] duration-75" : "animate-wave"}`}
+                  style={measured ? { height: `${Math.max(8, Math.min(100, v * 160))}%` } : { height: "30%", animationDelay: `${(i % 7) * 90}ms` }}
+                />
+              ))}
+            </span>
+            <span className="shrink-0 text-lg font-semibold tabular-nums text-white/80" aria-hidden="true">
+              {seconds}/{maxSeconds}
+            </span>
+          </>
+        ) : (
+          <>
+            <MicIcon size={56} />
+            <span className="px-4 text-2xl font-extrabold leading-tight">{t.holdToTalk}</span>
+          </>
         )}
       </button>
-      {active && (
-        <div
-          className="absolute -bottom-1 z-10 h-4 w-56 overflow-hidden rounded-full bg-stone-200"
-          role="meter"
-          aria-label={t.levelLabel}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(level * 100)}
-        >
-          <div className="h-full rounded-full bg-red-600 transition-[width] duration-75" style={{ width: `${Math.max(4, level * 100)}%` }} />
-        </div>
-      )}
     </div>
   );
 }

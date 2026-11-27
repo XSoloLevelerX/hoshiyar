@@ -81,7 +81,7 @@ export const en = {
   helplineLine: "Cyber-fraud helpline",
   stop: "Stop",
   deleteItem: "Delete",
-  keyboardHint: "On a keyboard: hold Space",
+  keyboardHint: "hold to talk, from anywhere on this page",
   servicesTitle: "What is switched on",
   svcStt: "Speech-to-text (Sarvam)",
   svcLlm: "AI check",

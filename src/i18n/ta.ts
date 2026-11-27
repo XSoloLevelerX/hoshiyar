@@ -83,7 +83,7 @@ export const ta: Dict = {
   helplineLine: "சைபர் மோசடி உதவி எண்",
   stop: "நிறுத்து",
   deleteItem: "அழி",
-  keyboardHint: "விசைப்பலகையில்: Space-ஐ அழுத்திப் பிடிக்கவும்",
+  keyboardHint: "அழுத்திப் பிடித்துப் பேசுங்கள், இந்தப் பக்கத்தில் எங்கிருந்தும்",
   servicesTitle: "எது இயக்கத்தில் உள்ளது",
   svcStt: "பேச்சிலிருந்து எழுத்து (Sarvam)",
   svcLlm: "AI சோதனை",

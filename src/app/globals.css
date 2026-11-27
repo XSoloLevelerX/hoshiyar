@@ -20,7 +20,7 @@ body {
 
 /* High-contrast keyboard focus everywhere. */
 :focus-visible {
-  outline: 4px solid #1d4ed8;
+  outline: 4px solid #7c5cff;
   outline-offset: 3px;
 }
 
@@ -35,6 +35,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-pulsering,
   .animate-breathe,
+  .animate-wave,
+  .animate-caret,
   .animate-spin {
     animation: none;
   }
