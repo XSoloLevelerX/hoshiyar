@@ -32,7 +32,8 @@ const RemoteSchema = z.object({
   warnings: z.array(z.string()).default([]),
 });
 
-const REMOTE_TIMEOUT_MS = 9000;
+/** Longer than the server worst case (LLM 6 s, plus one retry on a 5xx). */
+const REMOTE_TIMEOUT_MS = 15000;
 
 /** The offline engine, run right in the browser. Needs no network and no keys. */
 export function classifyLocally(text: string, language: Language, opts: { lowQuality?: boolean; llmFailed?: boolean } = {}): ClientResult {

@@ -4,7 +4,12 @@
 
 Older parents and first-time UPI users in India get "CBI digital arrest", "KYC expiring, share OTP" and "your son is in custody" calls. They need an answer in seconds, in their own language, without reading.
 
-![Screenshot placeholder: result card](docs/screenshot.png)
+<p>
+  <img src="docs/screenshots/2-home.png" width="200" alt="Home screen with the hold-to-talk button">
+  <img src="docs/screenshots/3-result-danger.png" width="200" alt="Red result: digital arrest scam">
+  <img src="docs/screenshots/4-result-careful.png" width="200" alt="Amber result: suspicious call">
+  <img src="docs/screenshots/5-result-safe.png" width="200" alt="Green result: safe call">
+</p>
 
 ## Features
 - Hold-to-talk in Hindi, Hinglish, Marathi, Tamil, Bengali, English; "Type instead" fallback; voice-note upload (keys mode)
@@ -23,6 +28,8 @@ docker compose up
 # open http://localhost:3000
 ```
 No `.env` and no keys needed. Without Docker: `npm install && npm run build && npm start`.
+
+With keys: `cp .env.example .env`, paste them, then `npm run verify:keys`. Deploying: see [docs/DEPLOY.md](docs/DEPLOY.md). Release audit: [docs/AUDIT.md](docs/AUDIT.md).
 
 ## Two modes
 | Step | No keys (default) | Keys set |
@@ -44,6 +51,7 @@ The header pill shows "Offline AI mode" or "Sarvam + AI mode". Missing keys show
 | `RATE_LIMIT_PER_MIN`, `ALLOWED_ORIGINS`, `EMBED_ALLOWED_ORIGINS` | API limits, CORS, iframe framing |
 | `WEBHOOK_URL`, `WEBHOOK_SECRET` | Signed webhooks |
 | `LOG_LEVEL` | debug / info / warn / error |
+| `SITE_URL` | Public URL for link previews, e.g. `https://hoshiyar.vercel.app` |
 
 ## Tests
 `npm test` (Vitest: core, accuracy gate, routes, webhooks), `npm run lint`, `npm run typecheck`, `npm run build`.

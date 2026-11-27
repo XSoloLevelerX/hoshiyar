@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { HELPLINE, REPORT_URL, getCategoryLabel, type RiskLevel } from "@/core";
+import { HELPLINE, REPORT_URL, getAdvice, getCategoryLabel, type RiskLevel } from "@/core";
 import { useSpeak } from "@/hooks/useSpeak";
 import type { ClientResult } from "@/lib/classifyClient";
 import type { Contact } from "@/lib/storage";
@@ -45,12 +45,15 @@ export function ResultCard({ result, transcript, contacts, userName, serverTts, 
   const word = result.risk === "high" ? t.riskHigh : result.risk === "medium" ? t.riskMedium : t.riskLow;
   const categoryLabel = getCategoryLabel(result.category, language);
   const showActions = result.risk !== "low";
+  // The green template already ends with the OTP reminder; LLM advice may not, so add it then.
+  const extraReminder = result.risk === "low" && result.advice !== getAdvice("safe", "low", language);
+  const spoken = extraReminder ? `${result.advice} ${t.neverShareOtp}` : result.advice;
 
   useEffect(() => {
-    if (!autoSpeak || spokenFor.current === result.advice) return;
-    spokenFor.current = result.advice;
-    void speak(result.advice, language);
-  }, [autoSpeak, result.advice, language, speak]);
+    if (!autoSpeak || spokenFor.current === spoken) return;
+    spokenFor.current = spoken;
+    void speak(spoken, language);
+  }, [autoSpeak, spoken, language, speak]);
 
   const message = fmt(t.whatsappMessage, { name: userName.trim() || t.nameFallback, category: categoryLabel });
   const recipients = contacts.filter((c) => c.number.trim().length > 0);
@@ -84,10 +87,10 @@ export function ResultCard({ result, transcript, contacts, userName, serverTts, 
       )}
 
       <p className="text-2xl font-semibold leading-relaxed">{result.advice}</p>
-      {result.risk === "low" && <p className="text-xl font-bold">{t.neverShareOtp}</p>}
+      {extraReminder && <p className="text-xl font-bold">{t.neverShareOtp}</p>}
 
       <div className="flex flex-col gap-3">
-        <button type="button" onClick={() => (speaking ? stop() : void speak(result.advice, language))} className={actionClass} aria-pressed={speaking}>
+        <button type="button" onClick={() => (speaking ? stop() : void speak(spoken, language))} className={actionClass} aria-pressed={speaking}>
           {speaking ? <StopIcon size={32} /> : <ReplayIcon size={32} />}
           {speaking ? t.stop : t.replay}
         </button>

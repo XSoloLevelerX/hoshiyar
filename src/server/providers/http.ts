@@ -5,7 +5,8 @@ import type { ProviderResult } from "./types";
 const RETRY_DELAY_MS = 250;
 
 /**
- * fetch with a timeout and at most one retry on 5xx or network failure.
+ * fetch with a timeout and at most one retry on 5xx or network failure. A timeout is not
+ * retried: the user is waiting, and the caller has a fallback.
  * Returns a ProviderResult-style failure instead of throwing.
  */
 export async function fetchWithRetry(
@@ -24,6 +25,7 @@ export async function fetchWithRetry(
       return { ok: true, value: response };
     } catch (err) {
       lastTimeout = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+      if (lastTimeout) break;
       if (attempt === 0) await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
     }
   }

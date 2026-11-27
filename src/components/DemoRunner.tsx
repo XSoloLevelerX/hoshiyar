@@ -22,14 +22,23 @@ interface Row {
   noisyText: string;
 }
 
+/** Samples checked at once; keys mode makes two real LLM calls per sample. */
+const RUN_CONCURRENCY = 4;
+
 const isScam = (s: Sample) => s.expectedRisk === "scam";
 const caught = (r: ClientResult) => r.risk !== "low";
 
 function cleanPass(row: Row): boolean {
   return isScam(row.sample) ? caught(row.clean) && row.clean.category === row.sample.expectedCategory : row.clean.risk === "low";
 }
+/** Noisy safe calls may go amber (we never guess from garbled text); they fail only if marked red. */
 function noisyPass(row: Row): boolean {
-  return isScam(row.sample) ? caught(row.noisy) : row.noisy.risk === "low";
+  return isScam(row.sample) ? caught(row.noisy) : row.noisy.risk !== "high";
+}
+
+function noisyLabel(row: Row): string {
+  if (!noisyPass(row)) return "✗ fail";
+  return !isScam(row.sample) && row.noisy.risk === "medium" ? "✓ cautious" : "✓ pass";
 }
 
 const short = (r: ClientResult) => `${r.category} / ${r.risk}`;
@@ -40,6 +49,7 @@ function DemoInner({ language, onLanguage }: { language: Language; onLanguage: (
   const [noise, setNoise] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [running, setRunning] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [typing, setTyping] = useState(false);
   const check = useCheck({ language, status });
 
@@ -50,15 +60,20 @@ function DemoInner({ language, onLanguage }: { language: Language; onLanguage: (
 
   const runAll = async () => {
     setRunning(true);
-    const out: Row[] = [];
-    for (const sample of SAMPLES) {
+    setProgress(0);
+    const opts = { llm: status.llm, lowQuality: false };
+    const runSample = async (sample: Sample): Promise<Row> => {
       const noisyText = simulateNoise(sample.text, DEFAULT_NOISE_SEED);
-      const opts = { llm: status.llm, lowQuality: false };
       const [clean, noisy] = await Promise.all([
         classifyTranscript(sample.text, language, opts),
         classifyTranscript(noisyText, language, opts),
       ]);
-      out.push({ sample, clean, noisy, noisyText });
+      return { sample, clean, noisy, noisyText };
+    };
+    const out: Row[] = [];
+    for (let i = 0; i < SAMPLES.length; i += RUN_CONCURRENCY) {
+      out.push(...(await Promise.all(SAMPLES.slice(i, i + RUN_CONCURRENCY).map(runSample))));
+      setProgress(out.length);
     }
     setRows(out);
     setRunning(false);
@@ -106,7 +121,7 @@ function DemoInner({ language, onLanguage }: { language: Language; onLanguage: (
             </select>
           </label>
           <Button onClick={() => void runAll()} disabled={running}>
-            {running ? "Running…" : "Run all"}
+            {running ? `Running… ${progress}/${SAMPLES.length}` : "Run all"}
           </Button>
         </div>
 
@@ -175,14 +190,14 @@ function DemoInner({ language, onLanguage }: { language: Language; onLanguage: (
                     <td className="p-2 font-semibold">{row.sample.title}</td>
                     <td className="p-2">{row.sample.expectedCategory} / {row.sample.expectedRisk === "scam" ? "high|medium" : "low"}</td>
                     <td className="p-2">{short(row.clean)}</td>
-                    <td className={`p-2 font-bold ${cleanPass(row) ? "text-green-800" : "text-red-800"}`}>{cleanPass(row) ? "✓ pass" : "✗ fail"}</td>
+                    <td className={`whitespace-nowrap p-2 font-bold ${cleanPass(row) ? "text-green-800" : "text-red-800"}`}>{cleanPass(row) ? "✓ pass" : "✗ fail"}</td>
                     <td className="p-2" title={row.noisyText}>{short(row.noisy)}</td>
-                    <td className={`p-2 font-bold ${noisyPass(row) ? "text-green-800" : "text-red-800"}`}>{noisyPass(row) ? "✓ pass" : "✗ fail"}</td>
+                    <td className={`whitespace-nowrap p-2 font-bold ${noisyPass(row) ? "text-green-800" : "text-red-800"}`}>{noisyLabel(row)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 text-sm text-stone-600">Noisy text shows on hover. Noisy rows pass when a scam still comes back high or medium.</p>
+            <p className="mt-2 text-sm text-stone-600">Noisy text shows on hover. Noisy rows pass when a scam still comes back high or medium, and when a safe call is not marked red. A safe call that turns amber under noise is &ldquo;cautious&rdquo;: Hoshiyar asks you to check rather than guess.</p>
           </div>
         )}
       </div>

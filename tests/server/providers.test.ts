@@ -94,3 +94,19 @@ describe("Anthropic adapter", () => {
     expect(body.system).toContain("Never tell the user to pay");
   });
 });
+
+describe("timeouts", () => {
+  it("does not retry after a timeout, so the user is not kept waiting twice", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockRejectedValue(Object.assign(new Error("slow"), { name: "TimeoutError" }));
+    const r = await createAnthropicClassifier({ apiKey: "k", model: "m" }).classify("hello there friend", "en");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(!r.ok && r.error.code).toBe("TIMEOUT");
+  });
+
+  it("retries once on a network error", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("fetch failed"));
+    const r = await createAnthropicClassifier({ apiKey: "k", model: "m" }).classify("hello there friend", "en");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(!r.ok && r.error.code).toBe("UPSTREAM_FAILED");
+  });
+});
