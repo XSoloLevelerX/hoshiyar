@@ -61,7 +61,7 @@ export function HomeView({
 
       <HoldButton active={recording} level={level} seconds={seconds} onStart={onStart} onEnd={onEnd} />
 
-      <p className="min-h-[3rem] w-full text-center text-xl font-semibold text-calm-800" aria-live="polite">
+      <p className="min-h-[2rem] w-full text-center text-xl font-semibold text-calm-800" aria-live="polite">
         {recording ? interim || t.holdRelease : <span className="hidden text-base font-normal text-stone-600 sm:inline">{t.keyboardHint}</span>}
       </p>
 
@@ -89,7 +89,7 @@ export function HomeView({
           className="w-full"
         >
           <UploadIcon size={28} />
-          {t.uploadVoice}
+          <span className="whitespace-nowrap">{t.uploadVoice}</span>
           {!status.stt && <KeyBadge label={t.keyNotSet} />}
         </Button>
         {noteTip && !status.stt && (

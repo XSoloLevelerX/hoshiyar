@@ -41,7 +41,7 @@ export function StatusPill({ status }: { status: ServiceStatus }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-sm font-bold ring-1 ${
+        className={`inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-bold ring-1 ${
           ai ? "bg-emerald-100 text-emerald-900 ring-emerald-700" : "bg-stone-100 text-stone-800 ring-stone-500"
         }`}
       >
@@ -49,7 +49,7 @@ export function StatusPill({ status }: { status: ServiceStatus }) {
         {ai ? t.pillAi : t.pillOffline}
       </button>
       {open && (
-        <div role="dialog" aria-label={t.servicesTitle} className="absolute right-0 top-12 z-30 w-72 rounded-2xl bg-white p-4 text-left shadow-xl ring-1 ring-calm-100">
+        <div role="dialog" aria-label={t.servicesTitle} className="absolute left-0 top-11 sm:left-auto sm:right-0 z-30 w-72 rounded-2xl bg-white p-4 text-left shadow-xl ring-1 ring-calm-100">
           <p className="mb-2 text-lg font-bold text-calm-800">{t.servicesTitle}</p>
           <ul className="flex flex-col gap-3">
             {rows.map(([label, on]) => (
@@ -83,7 +83,7 @@ export function Header({ status, onSettings, onHistory, onHome }: HeaderProps) {
   const { t } = useI18n();
   const iconButton = "flex h-12 w-12 items-center justify-center rounded-full text-calm-800 hover:bg-calm-100";
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-calm-100 bg-white/95 px-3 py-2 backdrop-blur">
+    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-calm-100 bg-white/95 px-3 py-2 backdrop-blur">
       <Link
         href="/"
         onClick={(e) => {
@@ -98,8 +98,10 @@ export function Header({ status, onSettings, onHistory, onHome }: HeaderProps) {
         <ShieldIcon size={30} />
         <span className="text-2xl font-extrabold tracking-tight sm:text-3xl">Hoshiyar</span>
       </Link>
-      <div className="flex items-center gap-0.5">
+      <div className="order-last w-full sm:order-none sm:w-auto">
         <StatusPill status={status} />
+      </div>
+      <div className="flex items-center gap-0.5">
         {onHistory && (
           <button type="button" onClick={onHistory} aria-label={t.openHistory} title={t.historyTitle} className={iconButton}>
             <ClockIcon size={28} />

@@ -11,20 +11,23 @@ export interface RequestContext {
   headers: Record<string, string>;
 }
 
-let limiter: RateLimiter | undefined;
-let limiterFor = 0;
+/** The web app's own routes allow more traffic than the public API (e.g. /demo "Run all"). */
+const UI_LIMIT_MULTIPLIER = 5;
+const limiters = new Map<string, RateLimiter>();
 
-function getLimiter(limit: number): RateLimiter {
-  if (!limiter || limiterFor !== limit) {
+function getLimiter(scope: "api" | "ui", limit: number): RateLimiter {
+  const key = `${scope}:${limit}`;
+  let limiter = limiters.get(key);
+  if (!limiter) {
     limiter = createRateLimiter(limit);
-    limiterFor = limit;
+    limiters.set(key, limiter);
   }
   return limiter;
 }
 
 /** Test hook. */
 export function resetRateLimiterForTests(): void {
-  limiter = undefined;
+  limiters.clear();
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -81,7 +84,8 @@ export function guardRequest(
     }
   }
 
-  const verdict = getLimiter(config.rateLimitPerMin).take(clientKey(req, options.auth ? bearer : undefined));
+  const limit = options.auth ? config.rateLimitPerMin : config.rateLimitPerMin * UI_LIMIT_MULTIPLIER;
+  const verdict = getLimiter(options.auth ? "api" : "ui", limit).take(clientKey(req, options.auth ? bearer : undefined));
   headers["X-RateLimit-Remaining"] = String(verdict.remaining);
   if (!verdict.allowed) {
     return {

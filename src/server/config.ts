@@ -27,9 +27,12 @@ const EnvSchema = z.object({
   WEBHOOK_URL: optional,
   WEBHOOK_SECRET: optional,
   LOG_LEVEL: optional,
+  SITE_URL: optional,
 });
 
 export const DEFAULT_TIMEOUT_MS = 8000;
+/** The LLM is optional, so it gets a tighter budget: the keyword verdict is already in hand. */
+export const LLM_TIMEOUT_MS = 6000;
 export const WEBHOOK_TIMEOUT_MS = 5000;
 export const DEFAULT_RATE_LIMIT_PER_MIN = 60;
 export const MAX_AUDIO_BYTES = 2 * 1024 * 1024;
@@ -48,10 +51,20 @@ export interface AppConfig {
   embedAllowedOrigins: string;
   webhook: { url: string | undefined; secret: string | undefined };
   logLevel: LogLevel;
+  /** Public URL, used for link previews. */
+  siteUrl: string;
 }
 
 function parseLogLevel(v: string | undefined): LogLevel {
   return v === "debug" || v === "warn" || v === "error" ? v : "info";
+}
+
+function parseSiteUrl(v: string | undefined): string {
+  try {
+    return v ? new URL(v).origin : "http://localhost:3000";
+  } catch {
+    return "http://localhost:3000";
+  }
 }
 
 /** Pure parser so tests can pass their own env. Never throws: bad values fall back to defaults. */
@@ -84,6 +97,7 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     embedAllowedOrigins: e.EMBED_ALLOWED_ORIGINS ?? "*",
     webhook: { url: e.WEBHOOK_URL, secret: e.WEBHOOK_SECRET },
     logLevel: parseLogLevel(e.LOG_LEVEL),
+    siteUrl: parseSiteUrl(e.SITE_URL),
   };
 }
 
