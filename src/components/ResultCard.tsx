@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { HELPLINE, getCategoryLabel, type RiskLevel } from "@/core";
+import { HELPLINE, REPORT_URL, getCategoryLabel, type RiskLevel } from "@/core";
 import { useSpeak } from "@/hooks/useSpeak";
 import type { ClientResult } from "@/lib/classifyClient";
 import type { Contact } from "@/lib/storage";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { useI18n } from "./I18nProvider";
-import { ChatIcon, CheckCircleIcon, OctagonAlertIcon, PhoneIcon, ReplayIcon, TriangleAlertIcon } from "./icons";
+import { ChatIcon, CheckCircleIcon, OctagonAlertIcon, PhoneIcon, ReplayIcon, StopIcon, TriangleAlertIcon } from "./icons";
 
 const THEME: Record<RiskLevel, { card: string; chip: string; button: string; ring: string }> = {
   high: { card: "bg-red-700 text-white", chip: "bg-white text-red-900", button: "bg-white text-red-900 hover:bg-red-50", ring: "ring-white" },
@@ -38,7 +38,7 @@ interface ResultCardProps {
 /** The verdict: colour + icon + word, advice spoken aloud, and the two one-tap actions. */
 export function ResultCard({ result, transcript, contacts, userName, serverTts, autoSpeak = true, inline = false, onRedo, onDone }: ResultCardProps) {
   const { t, fmt, language } = useI18n();
-  const { speak, speaking } = useSpeak(serverTts);
+  const { speak, stop, speaking } = useSpeak(serverTts);
   const spokenFor = useRef<string | null>(null);
   const theme = THEME[result.risk];
   const Icon = RISK_ICON[result.risk];
@@ -87,10 +87,9 @@ export function ResultCard({ result, transcript, contacts, userName, serverTts, 
       {result.risk === "low" && <p className="text-xl font-bold">{t.neverShareOtp}</p>}
 
       <div className="flex flex-col gap-3">
-        <button type="button" onClick={() => void speak(result.advice, language)} className={actionClass} aria-label={t.replay}>
-          <ReplayIcon size={32} />
-          {t.replay}
-          {speaking && <span className="sr-only">…</span>}
+        <button type="button" onClick={() => (speaking ? stop() : void speak(result.advice, language))} className={actionClass} aria-pressed={speaking}>
+          {speaking ? <StopIcon size={32} /> : <ReplayIcon size={32} />}
+          {speaking ? t.stop : t.replay}
         </button>
 
         {showActions &&
@@ -103,7 +102,7 @@ export function ResultCard({ result, transcript, contacts, userName, serverTts, 
               className={actionClass}
             >
               <ChatIcon size={32} />
-              {recipients.length > 1 && contact.name ? fmt(t.alertNamed, { name: contact.name }) : t.alertFamily}
+              {contact.name.trim() ? fmt(t.alertNamed, { name: contact.name.trim() }) : t.alertFamily}
             </a>
           ))}
 
@@ -115,7 +114,11 @@ export function ResultCard({ result, transcript, contacts, userName, serverTts, 
         )}
       </div>
 
-      {showActions && <p className="text-lg">{t.reportLine}</p>}
+      {showActions && (
+        <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] items-center text-xl font-semibold underline underline-offset-4">
+          {t.reportLink}
+        </a>
+      )}
 
       {transcript && (
         <div className={`rounded-2xl p-4 ring-2 ${theme.ring}`}>

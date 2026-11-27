@@ -88,3 +88,13 @@ export const HomeIcon = (p: IconProps) => (
     <path d="m3 11 9-8 9 8M5 10v10h14V10" />
   </Icon>
 );
+export const StopIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="6" y="6" width="12" height="12" rx="2" />
+  </Icon>
+);
+export const TrashIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+  </Icon>
+);

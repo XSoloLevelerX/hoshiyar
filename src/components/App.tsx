@@ -49,12 +49,12 @@ export function App() {
   return (
     <I18nProvider language={settings.language}>
       <div className="mx-auto flex min-h-screen max-w-xl flex-col">
-        <Header status={status} onSettings={ready && settings.onboarded ? () => setView("settings") : undefined} onHistory={ready && settings.onboarded ? () => setView("history") : undefined} />
+        <Header status={status} onHome={goHome} onSettings={ready && settings.onboarded ? () => setView("settings") : undefined} onHistory={ready && settings.onboarded ? () => setView("history") : undefined} />
         <main className="flex flex-1 flex-col">
           {!ready ? null : !settings.onboarded ? (
             <Onboarding settings={settings} onLanguage={(language) => update({ language })} onFinish={update} />
           ) : view === "history" ? (
-            <HistoryView items={history.items} onClear={history.clear} onBack={goHome} />
+            <HistoryView items={history.items} serverTts={status.tts} onRemove={history.remove} onClear={history.clear} onBack={goHome} />
           ) : view === "settings" ? (
             <SettingsView settings={settings} onSave={update} onBack={goHome} />
           ) : (

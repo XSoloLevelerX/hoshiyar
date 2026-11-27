@@ -43,7 +43,10 @@ function DemoInner({ language, onLanguage }: { language: Language; onLanguage: (
   const [typing, setTyping] = useState(false);
   const check = useCheck({ language, status });
 
-  const runOne = (s: Sample) => void check.submitText(noise ? simulateNoise(s.text, DEFAULT_NOISE_SEED) : s.text);
+  const runOne = (s: Sample) => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    void check.submitText(noise ? simulateNoise(s.text, DEFAULT_NOISE_SEED) : s.text);
+  };
 
   const runAll = async () => {
     setRunning(true);
@@ -79,10 +82,13 @@ function DemoInner({ language, onLanguage }: { language: Language; onLanguage: (
     <>
       <div className="mx-auto max-w-3xl px-4 py-6">
         <h1 className="text-4xl font-extrabold text-calm-800">Demo &amp; accuracy</h1>
-        <p className="mt-2 text-lg">
-          {SCAM_SAMPLES.length} scam and {SAFE_SAMPLES.length} safe sample transcripts. Tap one to see the full result card with spoken advice, or run them all.
-          Mode: <StatusPill status={status} />
-        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-lg">
+          <p>
+            {SCAM_SAMPLES.length} scam and {SAFE_SAMPLES.length} safe sample transcripts. Tap one to see the full result card with spoken advice, or run them all.
+          </p>
+          <span className="font-semibold">Mode:</span>
+          <StatusPill status={status} />
+        </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-3 text-xl font-semibold">
