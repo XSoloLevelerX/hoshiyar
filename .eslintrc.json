@@ -1,0 +1,29 @@
+{
+  "root": true,
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "ignorePatterns": ["node_modules", ".next", "public", "tests/stubs"],
+  "rules": {
+    "@typescript-eslint/no-explicit-any": "error",
+    "@typescript-eslint/no-non-null-assertion": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/core/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["@/server/*", "@/app/*", "@/components/*", "@/hooks/*", "@/i18n/*", "@/lib/*", "next/*", "react"], "message": "core/ is pure: it must not import framework, server or UI code." }] }
+        ]
+      }
+    },
+    {
+      "files": ["src/server/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["@/components/*", "@/hooks/*", "@/app/*"], "message": "server/ must not import UI code." }] }
+        ]
+      }
+    }
+  ]
+}
