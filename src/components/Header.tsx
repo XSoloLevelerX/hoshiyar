@@ -83,7 +83,7 @@ export function Header({ status, onSettings, onHistory, onHome }: HeaderProps) {
   const { t } = useI18n();
   const iconButton = "flex h-12 w-12 items-center justify-center rounded-full text-calm-800 hover:bg-calm-100";
   return (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-calm-100 bg-white/95 px-3 py-2 backdrop-blur">
+    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-calm-100 bg-calm-50/90 px-3 py-2 backdrop-blur">
       <Link
         href="/"
         onClick={(e) => {

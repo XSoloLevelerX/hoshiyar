@@ -8,7 +8,7 @@ export const contentType = "image/png";
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, background: "#164b6e", color: "#fff" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, background: "#17161c", color: "#fff" }}>
         <div style={{ fontSize: 96, fontWeight: 800 }}>Hoshiyar</div>
         <div style={{ fontSize: 48, marginTop: 16 }}>The scam-call guard that speaks your language</div>
         <div style={{ display: "flex", gap: 24, marginTop: 56, fontSize: 36 }}>

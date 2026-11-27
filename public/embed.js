@@ -16,7 +16,7 @@
   btn.setAttribute("aria-expanded", "false");
   btn.style.cssText =
     "position:fixed;bottom:16px;" + side + ":16px;z-index:2147483646;min-height:56px;padding:0 22px;border:0;border-radius:28px;" +
-    "background:#164b6e;color:#fff;font:700 18px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer";
+    "background:#17161c;color:#fff;font:700 18px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer";
 
   var box = document.createElement("div");
   box.style.cssText =
