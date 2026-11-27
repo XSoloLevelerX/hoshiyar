@@ -19,7 +19,7 @@ export function Button({
 
 export function KeyBadge({ label }: { label: string }) {
   return (
-    <span className="ml-2 rounded-full border border-stone-500 bg-stone-100 px-2 py-0.5 text-sm font-medium text-stone-700">
+    <span className="ml-1 whitespace-nowrap rounded-full border border-stone-500 bg-stone-100 px-2 py-0.5 text-sm font-medium text-stone-700">
       {label}
     </span>
   );

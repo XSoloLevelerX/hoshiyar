@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { LLM_TIMEOUT_MS } from "../config";
 import { fetchWithRetry } from "./http";
 import { buildSystemPrompt, buildUserMessage, parseLlmReply } from "./llmPrompt";
 import type { Classifier } from "./types";
@@ -28,7 +29,7 @@ export function createOpenAiClassifier(settings: { apiKey: string; baseUrl: stri
             { role: "user", content: buildUserMessage(transcript) },
           ],
         }),
-      }));
+      }), LLM_TIMEOUT_MS);
       if (!response.ok) return response;
       if (!response.value.ok) {
         return { ok: false, error: { code: "UPSTREAM_FAILED", message: `Classifier returned ${response.value.status}.` } };
