@@ -29,6 +29,7 @@ export function FlowRouter({ check, status, online, typing, onTyping, contacts, 
       <ProblemView
         problem={phase.problem}
         transcript={phase.transcript}
+        serverTts={status.tts}
         onRetry={() => {
           onTyping(false);
           check.reset();
@@ -68,6 +69,7 @@ export function FlowRouter({ check, status, online, typing, onTyping, contacts, 
       seconds={check.seconds}
       interim={check.interim}
       online={online}
+      userName={userName}
       startInTyping={typing}
       key={typing ? "typing" : "voice"}
       onStart={() => void check.beginHold()}

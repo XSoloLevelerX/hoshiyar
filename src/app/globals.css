@@ -34,6 +34,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-pulsering,
+  .animate-breathe,
   .animate-spin {
     animation: none;
   }

@@ -17,8 +17,12 @@ const config: Config = {
           "0%": { transform: "scale(1)", opacity: "0.55" },
           "100%": { transform: "scale(1.6)", opacity: "0" },
         },
+        breathe: {
+          "0%, 100%": { transform: "scale(1)", opacity: "0.6" },
+          "50%": { transform: "scale(1.12)", opacity: "0.2" },
+        },
       },
-      animation: { pulsering: "pulsering 1.4s ease-out infinite" },
+      animation: { pulsering: "pulsering 1.4s ease-out infinite", breathe: "breathe 3s ease-in-out infinite" },
     },
   },
   plugins: [],
