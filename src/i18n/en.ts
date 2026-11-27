@@ -74,6 +74,23 @@ export const en = {
   resultLive: "Result",
   holdRelease: "Let go when you are done",
   usingTranscript: "Using the text from this phone",
+  greeting: "Namaste",
+  greetingNamed: "Namaste, {name}",
+  voiceNoteNeedsKey: "Voice notes need the speech key on the server. Play the note on speaker and hold the big button while it plays, or type what it says.",
+  rulesTitle: "Always remember 3 things",
+  helplineLine: "Cyber-fraud helpline",
+  stop: "Stop",
+  deleteItem: "Delete",
+  keyboardHint: "On a keyboard: hold Space",
+  servicesTitle: "What is switched on",
+  svcStt: "Speech-to-text (Sarvam)",
+  svcLlm: "AI check",
+  svcTts: "Natural voice (Sarvam)",
+  svcOn: "on",
+  svcBrowser: "This phone does it instead",
+  reportLink: "Report at cybercrime.gov.in",
+  tapToListen: "Tap to listen",
+  close: "Close",
 } as const;
 
 export type Dict = { [K in keyof typeof en]: string };

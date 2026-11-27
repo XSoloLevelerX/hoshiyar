@@ -51,5 +51,13 @@ export function useHistory() {
     setItems([]);
   }, []);
 
-  return { items, add, clear };
+  const remove = useCallback((id: string) => {
+    setItems((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveHistory(next);
+      return next;
+    });
+  }, []);
+
+  return { items, add, remove, clear };
 }

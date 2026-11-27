@@ -12,7 +12,10 @@ Older parents and first-time UPI users in India get "CBI digital arrest", "KYC e
 - One-tap WhatsApp alert (`wa.me`) and Call 1930; history in your browser only
 - Robust to noise and misheard words: fuzzy multi-script keyword spotter, SNR and confidence gates; "unsure" is never green
 - Works offline: 1930 button and three golden rules
-- `/demo` accuracy page with a seeded noise simulator; `/developers` API docs; REST API, widget, webhooks
+- Tap the status pill to see which services are on; every missing key shows a "key not set" badge
+- History: tap a past check to hear its advice again, delete one or clear all
+- `/demo` accuracy page with a seeded noise simulator
+- `/developers`: live "Try it" box for the REST API and a live widget demo; webhooks and the core library documented
 
 ## Quick start
 ```bash

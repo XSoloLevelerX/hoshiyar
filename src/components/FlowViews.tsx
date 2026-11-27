@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import type { Phase, Problem } from "@/hooks/useCheck";
+import { useSpeak } from "@/hooks/useSpeak";
 import { useI18n } from "./I18nProvider";
 import { SpinnerIcon } from "./icons";
 import { Button } from "./ui";
@@ -42,19 +44,29 @@ const PROBLEM_TEXT: Record<Problem, "tooShort" | "tooNoisy" | "micDenied" | "mic
 export function ProblemView({
   problem,
   transcript,
+  serverTts,
   onRetry,
   onType,
 }: {
   problem: Problem;
   transcript: string;
+  serverTts: boolean;
   onRetry: () => void;
   onType: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const { speak } = useSpeak(serverTts);
+  const message = t[PROBLEM_TEXT[problem]];
+
+  // Say it as well as show it: the user may not be looking at the screen.
+  useEffect(() => {
+    void speak(message, language);
+  }, [message, language, speak]);
+
   return (
     <div className="flex flex-col items-center gap-5 px-5 py-8 text-center" role="alert">
       <p className="rounded-3xl bg-amber-100 p-6 text-3xl font-bold leading-snug text-stone-900 ring-2 ring-amber-500">
-        {t[PROBLEM_TEXT[problem]]}
+        {message}
       </p>
       {transcript && (
         <p className="text-xl text-stone-700">

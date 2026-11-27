@@ -41,7 +41,8 @@ export function HoldButton({ active, level, seconds, disabled, onStart, onEnd }:
   };
 
   return (
-    <div className="relative flex items-center justify-center py-8">
+    <div className="relative flex items-center justify-center py-6">
+      {!active && <span className="absolute h-56 w-56 animate-breathe rounded-full bg-calm-600/20" aria-hidden="true" />}
       {active && (
         <>
           <span className="absolute h-56 w-56 animate-pulsering rounded-full bg-red-500/40" aria-hidden="true" />
@@ -55,7 +56,7 @@ export function HoldButton({ active, level, seconds, disabled, onStart, onEnd }:
       <button
         type="button"
         className={`hold-button relative z-10 flex h-56 w-56 flex-col items-center justify-center gap-2 rounded-full text-center text-2xl font-extrabold leading-tight text-white shadow-xl ring-8 transition ${
-          active ? "bg-red-700 ring-red-300" : "bg-calm-700 ring-calm-100 hover:bg-calm-800"
+          active ? "scale-105 bg-gradient-to-b from-red-600 to-red-800 ring-red-200" : "bg-gradient-to-b from-calm-600 to-calm-800 ring-calm-100 hover:from-calm-700"
         } disabled:opacity-60`}
         aria-label={t.micHoldLabel}
         aria-pressed={active}

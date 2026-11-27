@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ApiTryIt, WidgetDemo } from "@/components/ApiTryIt";
 
 export const metadata: Metadata = { title: "Developers · Hoshiyar" };
 
@@ -76,6 +77,8 @@ export default function DevelopersPage() {
           <code>audio</code> (wav, webm or ogg, up to 2 MB and 60 s). Text always works. Audio needs a speech key and otherwise returns <code>501 KEY_NOT_SET</code>.
           <code> GET /api/v1/health</code> returns provider booleans.
         </p>
+        <h3 className="mt-4 text-xl font-bold">Try it now</h3>
+        <ApiTryIt />
         <Code label="curl">{CURL}</Code>
         <Code label="JavaScript">{JS}</Code>
         <Code label="Python">{PY}</Code>
@@ -89,6 +92,7 @@ export default function DevelopersPage() {
       <Section title="Embeddable widget">
         <p>One script tag adds a floating Hoshiyar button that opens the app in an iframe. The host page only ever receives the risk and category.</p>
         <Code label="HTML">{WIDGET}</Code>
+        <WidgetDemo />
       </Section>
 
       <Section title="Webhooks">
