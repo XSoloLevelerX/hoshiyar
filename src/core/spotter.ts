@@ -169,7 +169,12 @@ export function detectScam(text: string, _options: DetectOptions = {}): Detectio
   const redFlags: string[] = [];
   for (const m of flagPool) {
     const flag = displayFlag(text, m.text);
-    if (!redFlags.some((f) => f.toLowerCase() === flag.toLowerCase())) redFlags.push(flag);
+    const lower = flag.toLowerCase();
+    // Skip a flag that is part of one already shown ("arrest" inside "digital arrest").
+    if (!redFlags.some((f) => f.toLowerCase().includes(lower))) {
+      for (let i = redFlags.length - 1; i >= 0; i--) if (lower.includes((redFlags[i] ?? "").toLowerCase())) redFlags.splice(i, 1);
+      redFlags.push(flag);
+    }
     if (redFlags.length >= MAX_FLAGS) break;
   }
 
