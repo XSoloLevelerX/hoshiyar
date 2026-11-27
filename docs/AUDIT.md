@@ -12,6 +12,7 @@ Date: 27 Nov 2026. Scope: the web app (`/`, `/demo`, `/developers`, `/embed`, al
 | End-to-end in a phone viewport | ✅ | Onboarding → type → red/amber/green → WhatsApp/1930 → history → settings, zero console errors |
 | Hold-to-talk, real microphone | ⚠️ needs a human | Tap/Space hold and quality gates verified; speaking into a mic must be tried by a person in Chrome |
 | Keys mode (Sarvam, LLM) | ⚠️ needs your keys | Adapters match current Sarvam docs (saaras:v4, bulbul:v3); run `npm run verify:keys` |
+| Clean-checkout CI | ✅ | GitHub Actions: install, lint, typecheck, test, build and `docker build` all pass |
 | Dependencies | ✅ | `npm audit --omit=dev`: 0 vulnerabilities (postcss pinned via `overrides`) |
 | Security headers | ✅ | nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options DENY (except `/embed`, which uses a CSP frame-ancestors list) |
 | Secrets | ✅ | No keys in git history; `.env` ignored; keys never sent to the browser or logged |
@@ -38,7 +39,7 @@ Date: 27 Nov 2026. Scope: the web app (`/`, `/demo`, `/developers`, `/embed`, al
 ## What's left (your actions)
 1. **Keys**: copy `.env.example` to `.env`, paste `SARVAM_API_KEY` and one LLM key, run `npm run verify:keys`.
 2. **Voice test**: in Chrome, hold the button and speak Hindi, Hinglish and one regional language, once with the TV on.
-3. **GitHub**: create the public repo, `git remote add origin …`, `git push -u origin main`.
+3. **GitHub**: done. Private repo `XSoloLevelerX/hoshiyar`, all commits pushed. **Make it public before you submit** (the hackathon requires a public repo): `gh repo edit --visibility public --accept-visibility-change-consequences`.
 4. **Deploy**: follow `docs/DEPLOY.md` (Vercel), set the keys and `SITE_URL`, open `/api/v1/health`.
-5. **Docker (required by the hackathon)**: the `Dockerfile` and compose file are unchanged in behaviour but have not been rebuilt since your "no Docker" instruction. Ask a friend or CI to run `docker compose up --build` once before you submit; CI (`.github/workflows/ci.yml`) also runs `docker build` on every push.
+5. **Docker**: the image builds from a clean checkout. CI ran `npm ci`, lint, typecheck, tests, build and `docker build` on GitHub, and every step passed. The one step not yet run is starting the container and opening the page (`docker compose up`); do it once on any machine before you submit.
 6. **Submission assets**: demo video, deck, form (see TODO.md).
