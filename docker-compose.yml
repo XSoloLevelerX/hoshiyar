@@ -1,0 +1,25 @@
+# `docker compose up` works from a fresh clone with no .env and no keys.
+# Every variable below is optional and defaults to empty.
+services:
+  hoshiyar:
+    build: .
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_STT_MODEL: ${SARVAM_STT_MODEL:-}
+      SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-}
+      SARVAM_TTS_SPEAKER: ${SARVAM_TTS_SPEAKER:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      HOSHIYAR_API_KEYS: ${HOSHIYAR_API_KEYS:-}
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      EMBED_ALLOWED_ORIGINS: ${EMBED_ALLOWED_ORIGINS:-}
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      LOG_LEVEL: ${LOG_LEVEL:-}
