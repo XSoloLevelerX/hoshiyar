@@ -83,7 +83,7 @@ export const bn: Dict = {
   helplineLine: "সাইবার প্রতারণা হেল্পলাইন",
   stop: "থামান",
   deleteItem: "মুছুন",
-  keyboardHint: "কিবোর্ডে: Space চেপে ধরুন",
+  keyboardHint: "চেপে ধরে বলুন, এই পাতার যেকোনো জায়গা থেকে",
   servicesTitle: "কী চালু আছে",
   svcStt: "কথা থেকে লেখা (Sarvam)",
   svcLlm: "AI যাচাই",
