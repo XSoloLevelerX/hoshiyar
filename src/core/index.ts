@@ -10,4 +10,5 @@ export type { LlmVerdict, MergeOptions } from "./merge";
 export { getAdvice, getCategoryLabel } from "./advice";
 export { simulateNoise, DEFAULT_NOISE_SEED } from "./noise";
 export { normalize, fold, tokenize, countWords, levenshtein } from "./normalize";
+export { guessLanguage, LANGUAGE_BCP47, LANGUAGE_NAMES } from "./language";
 export * from "./types";
