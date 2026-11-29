@@ -62,7 +62,7 @@ The header pill shows "Offline AI mode" or "Sarvam + AI mode". Missing keys show
 | `RATE_LIMIT_PER_MIN`, `ALLOWED_ORIGINS`, `EMBED_ALLOWED_ORIGINS` | API limits, CORS, iframe framing |
 | `WEBHOOK_URL`, `WEBHOOK_SECRET` | Signed webhooks |
 | `LOG_LEVEL` | debug / info / warn / error |
-| `SITE_URL` | Public URL for link previews, e.g. `https://hoshiyar.vercel.app` |
+| `SITE_URL` | Public URL for link previews, e.g. `https://hoshiyar.vercel.app` (on Vercel it defaults to the project URL) |
 
 ## Tests
 `npm test` (Vitest: core, accuracy gate, routes, webhooks), `npm run lint`, `npm run typecheck`, `npm run build`.

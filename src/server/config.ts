@@ -28,6 +28,9 @@ const EnvSchema = z.object({
   WEBHOOK_SECRET: optional,
   LOG_LEVEL: optional,
   SITE_URL: optional,
+  // Set by Vercel on its own builds; used only when SITE_URL is empty.
+  VERCEL_PROJECT_PRODUCTION_URL: optional,
+  VERCEL_URL: optional,
 });
 
 export const DEFAULT_TIMEOUT_MS = 8000;
@@ -57,6 +60,11 @@ export interface AppConfig {
 
 function parseLogLevel(v: string | undefined): LogLevel {
   return v === "debug" || v === "warn" || v === "error" ? v : "info";
+}
+
+/** Vercel gives bare hostnames ("app.vercel.app"). */
+function withHttps(host: string | undefined): string | undefined {
+  return host ? `https://${host}` : undefined;
 }
 
 function parseSiteUrl(v: string | undefined): string {
@@ -97,7 +105,7 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     embedAllowedOrigins: e.EMBED_ALLOWED_ORIGINS ?? "*",
     webhook: { url: e.WEBHOOK_URL, secret: e.WEBHOOK_SECRET },
     logLevel: parseLogLevel(e.LOG_LEVEL),
-    siteUrl: parseSiteUrl(e.SITE_URL),
+    siteUrl: parseSiteUrl(e.SITE_URL || withHttps(e.VERCEL_PROJECT_PRODUCTION_URL || e.VERCEL_URL)),
   };
 }
 
