@@ -41,7 +41,7 @@ export function StatusPill({ status }: { status: ServiceStatus }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-bold ring-1 ${
+        className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-bold ring-1 ${
           ai ? "bg-emerald-100 text-emerald-900 ring-emerald-700" : "bg-stone-100 text-stone-800 ring-stone-500"
         }`}
       >
@@ -49,7 +49,7 @@ export function StatusPill({ status }: { status: ServiceStatus }) {
         {ai ? t.pillAi : t.pillOffline}
       </button>
       {open && (
-        <div role="dialog" aria-label={t.servicesTitle} className="absolute left-0 top-11 sm:left-auto sm:right-0 z-30 w-72 rounded-2xl bg-white p-4 text-left shadow-xl ring-1 ring-calm-100">
+        <div role="dialog" aria-label={t.servicesTitle} className="absolute left-0 top-12 sm:left-auto sm:right-0 z-30 w-72 rounded-2xl bg-white p-4 text-left shadow-xl ring-1 ring-calm-100">
           <p className="mb-2 text-lg font-bold text-calm-800">{t.servicesTitle}</p>
           <ul className="flex flex-col gap-3">
             {rows.map(([label, on]) => (

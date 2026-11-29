@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useCheck } from "@/hooks/useCheck";
 import { useSettings, useHistory } from "@/hooks/useStorage";
 import { useOnline, useStatus } from "@/hooks/useStatus";
 import type { ClientResult } from "@/lib/classifyClient";
+import { initInstallPrompt } from "@/lib/install";
 import { FlowRouter } from "./FlowRouter";
 import { Footer, Header } from "./Header";
 import { HistoryView } from "./HistoryView";
@@ -22,6 +23,8 @@ export function App() {
   const online = useOnline();
   const [view, setView] = useState<View>("home");
   const [typing, setTyping] = useState(false);
+
+  useEffect(() => initInstallPrompt(), []);
 
   const onChecked = useCallback(
     (result: ClientResult) => {

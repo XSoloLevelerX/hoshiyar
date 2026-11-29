@@ -93,4 +93,10 @@ export const ta: Dict = {
   reportLink: "cybercrime.gov.in-ல் புகார் செய்யுங்கள்",
   tapToListen: "கேட்க அழுத்தவும்",
   close: "மூடு",
+  installTitle: "Hoshiyar-ஐ ஆப்பாக நிறுவுங்கள்",
+  installButton: "ஆப்பை நிறுவு",
+  installIos: "iPhone அல்லது iPad-ல்: பகிர் பொத்தானை அழுத்தி, “Add to Home Screen” தேர்ந்தெடுக்கவும்.",
+  installMacSafari: "Mac-ல் Safari-யில்: File மெனுவைத் திறந்து, “Add to Dock” தேர்ந்தெடுக்கவும்.",
+  installOther: "Chrome அல்லது Edge-ல்: முகவரிப் பட்டியின் வலதுபுறம் உள்ள நிறுவு ஐகானை அழுத்தவும்.",
+  installDone: "நிறுவப்பட்டது. முகப்புத் திரை அல்லது Dock-இலிருந்து Hoshiyar-ஐத் திறக்கவும்.",
 };

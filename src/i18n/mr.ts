@@ -93,4 +93,10 @@ export const mr: Dict = {
   reportLink: "cybercrime.gov.in वर तक्रार करा",
   tapToListen: "ऐकण्यासाठी दाबा",
   close: "बंद करा",
+  installTitle: "Hoshiyar ॲप म्हणून ठेवा",
+  installButton: "ॲप इन्स्टॉल करा",
+  installIos: "iPhone किंवा iPad वर: शेअर बटण दाबा, मग “Add to Home Screen” निवडा.",
+  installMacSafari: "Mac वर Safari मध्ये: File मेनू उघडा, मग “Add to Dock” निवडा.",
+  installOther: "Chrome किंवा Edge मध्ये: ॲड्रेस बारच्या उजवीकडील इन्स्टॉल आयकॉन दाबा.",
+  installDone: "इन्स्टॉल झाले. होम स्क्रीन किंवा Dock वरून Hoshiyar उघडा.",
 };

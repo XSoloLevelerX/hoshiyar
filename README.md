@@ -33,6 +33,15 @@ No `.env` and no keys needed. Without Docker: `npm install && npm run build && n
 
 With keys: `cp .env.example .env`, paste them, then `npm run verify:keys`. Deploying: see [docs/DEPLOY.md](docs/DEPLOY.md). Release audit: [docs/AUDIT.md](docs/AUDIT.md).
 
+## Install as an app (iPhone, Mac, Android, Windows)
+Hoshiyar is an installable web app, so there is no App Store review, code signing or Gatekeeper warning, and voice input keeps working.
+- **iPhone or iPad (Safari):** Share → **Add to Home Screen**. It opens full screen, clear of the notch and home indicator.
+- **Mac (Safari, macOS Sonoma or later):** File → **Add to Dock**.
+- **Mac or Windows (Chrome or Edge):** click the install icon in the address bar, or **Settings → Install app** inside Hoshiyar.
+- **Android (Chrome):** **Settings → Install app**, or the browser menu → Install app.
+
+Installing needs the app to be served over HTTPS (any deployment) or from `localhost`.
+
 ## Two modes
 | Step | No keys (default) | Keys set |
 |---|---|---|

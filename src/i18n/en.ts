@@ -91,6 +91,12 @@ export const en = {
   reportLink: "Report at cybercrime.gov.in",
   tapToListen: "Tap to listen",
   close: "Close",
+  installTitle: "Install Hoshiyar as an app",
+  installButton: "Install app",
+  installIos: "On iPhone or iPad: tap the Share button, then “Add to Home Screen”.",
+  installMacSafari: "On Mac in Safari: open the File menu, then “Add to Dock”.",
+  installOther: "In Chrome or Edge: click the install icon at the right of the address bar.",
+  installDone: "Installed. Open Hoshiyar from your Home Screen or Dock.",
 } as const;
 
 export type Dict = { [K in keyof typeof en]: string };

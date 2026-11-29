@@ -5,6 +5,7 @@ import { isValidWhatsAppNumber } from "@/lib/whatsapp";
 import type { Contact, Settings } from "@/lib/storage";
 import type { Language } from "@/core";
 import { useI18n } from "./I18nProvider";
+import { InstallCard } from "./InstallCard";
 import { LanguagePicker } from "./LanguagePicker";
 import { ContactsEditor, NameField } from "./ProfileForm";
 import { Button } from "./ui";
@@ -35,6 +36,7 @@ export function SettingsView({ settings, onSave, onBack }: { settings: Settings;
         <h2 className="text-2xl font-bold">{t.contactsLabel}</h2>
         <ContactsEditor contacts={contacts} onChange={(c) => { setContacts(c); setSaved(false); }} />
       </section>
+      <InstallCard />
       <Button type="submit" className="w-full">
         {t.save}
       </Button>
