@@ -13,7 +13,7 @@ npm run build && npm start   # http://localhost:3000, header should say "Sarvam 
 1. Push the repo to GitHub, then **Add New → Project** on vercel.com and import it. Framework: Next.js (auto-detected). No build settings to change.
 2. **Settings → Environment Variables**: add the keys you have (all optional):
    `SARVAM_API_KEY`, `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`), and `SITE_URL` = your Vercel URL, e.g. `https://hoshiyar.vercel.app`.
-   Set `SITE_URL` before the first build: link previews are generated at build time.
+   Set `SITE_URL` before the first build: link previews are generated at build time. If you leave it empty on Vercel, the project's production URL is used.
 3. Deploy. Check `https://<your-app>/api/v1/health`: providers should show `true` for the keys you set.
 
 ## Option B: Render (Node web service)

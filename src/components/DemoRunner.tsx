@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { DEFAULT_NOISE_SEED, LANGUAGES, simulateNoise, type Language } from "@/core";
 import { SAMPLES, SAFE_SAMPLES, SCAM_SAMPLES, type Sample } from "@/core/samples";
@@ -12,7 +11,8 @@ import { LANGUAGE_NATIVE_NAMES } from "@/i18n";
 import { FlowRouter } from "./FlowRouter";
 import { I18nProvider } from "./I18nProvider";
 import { StatusPill } from "./Header";
-import { ShieldIcon } from "./icons";
+import { ChevronRightIcon } from "./icons";
+import { SiteHeader } from "./SiteHeader";
 import { Button } from "./ui";
 
 interface Row {
@@ -93,49 +93,69 @@ function DemoInner({ language, onLanguage }: { language: Language; onLanguage: (
       })()
     : null;
 
+  const stats = summary
+    ? [
+        { label: "Scams caught", value: `${summary.scamsCaught}/${summary.scamTotal}` },
+        { label: "False alarms", value: `${summary.falseAlarms}/${summary.safeTotal}` },
+        { label: "Caught with noise", value: `${summary.noisyCaught}/${summary.scamTotal}` },
+      ]
+    : [];
+
   return (
-    <>
-      <div className="mx-auto max-w-3xl px-4 py-6">
-        <h1 className="text-4xl font-extrabold text-calm-800">Demo &amp; accuracy</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-lg">
-          <p>
-            {SCAM_SAMPLES.length} scam and {SAFE_SAMPLES.length} safe sample transcripts. Tap one to see the full result card with spoken advice, or run them all.
-          </p>
-          <span className="font-semibold">Mode:</span>
-          <StatusPill status={status} />
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-3 text-xl font-semibold">
-            <input type="checkbox" checked={noise} onChange={(e) => setNoise(e.target.checked)} className="h-7 w-7" />
-            Noise (garbled transcript, seed {DEFAULT_NOISE_SEED})
-          </label>
-          <label className="flex items-center gap-2 text-xl font-semibold">
-            Reply in
-            <select value={language} onChange={(e) => onLanguage(e.target.value as Language)} className="rounded-xl border-2 border-calm-600 bg-white p-2 text-xl">
-              {LANGUAGES.map((l) => (
-                <option key={l} value={l}>
-                  {LANGUAGE_NATIVE_NAMES[l]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button onClick={() => void runAll()} disabled={running}>
-            {running ? `Running… ${progress}/${SAMPLES.length}` : "Run all"}
-          </Button>
-        </div>
-
-        {summary && (
-          <div className="mt-4 rounded-3xl bg-white p-5 shadow-sm ring-2 ring-calm-600" role="status" aria-live="polite">
-            <p className="text-2xl font-extrabold text-calm-800" data-testid="summary">
-              Scams caught: {summary.scamsCaught}/{summary.scamTotal} · False alarms: {summary.falseAlarms}/{summary.safeTotal} · Noisy: {summary.noisyCaught}/{summary.scamTotal}
-            </p>
-          </div>
-        )}
+    <main className="mx-auto flex max-w-5xl flex-col gap-8 px-5 pb-20 pt-10">
+      <div className="flex max-w-3xl flex-col gap-3">
+        <p className="text-sm font-semibold uppercase tracking-wider text-accent">Demo &amp; accuracy</p>
+        <h1 className="text-[2.6rem] font-bold leading-[1.08] sm:text-[3.2rem]">Try it on real scam scripts</h1>
+        <p className="text-xl leading-relaxed text-muted">
+          {SCAM_SAMPLES.length} scam and {SAFE_SAMPLES.length} safe sample transcripts. Tap one to see the full result card with spoken advice, or run them all.
+        </p>
       </div>
 
-      <div className="mx-auto max-w-xl">
-        {check.phase.kind === "idle" ? null : (
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-4xl bg-surface p-4 shadow-card ring-1 ring-ink/[0.06]">
+        <StatusPill status={status} align="start" />
+        <label className="flex min-h-[48px] cursor-pointer items-center gap-3 text-base font-semibold">
+          <input type="checkbox" role="switch" checked={noise} onChange={(e) => setNoise(e.target.checked)} className="peer sr-only" />
+          <span
+            className="relative h-8 w-[52px] shrink-0 rounded-full bg-ink/15 transition peer-checked:bg-emerald-500 peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent after:absolute after:left-[3px] after:top-[3px] after:h-[26px] after:w-[26px] after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"
+            aria-hidden="true"
+          />
+          Noise (garbled transcript, seed {DEFAULT_NOISE_SEED})
+        </label>
+        <label className="flex items-center gap-2 text-base font-semibold">
+          Reply in
+          <select
+            value={language}
+            onChange={(e) => onLanguage(e.target.value as Language)}
+            className="min-h-[44px] rounded-xl bg-fill/70 px-3 text-base outline-none ring-1 ring-ink/10 focus:ring-2 focus:ring-accent"
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l} value={l}>
+                {LANGUAGE_NATIVE_NAMES[l]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button onClick={() => void runAll()} disabled={running} className="ml-auto min-h-[48px] text-base">
+          {running ? `Running… ${progress}/${SAMPLES.length}` : "Run all"}
+        </Button>
+      </div>
+
+      {summary && (
+        <div className="grid gap-3 sm:grid-cols-3" role="status" aria-live="polite">
+          <p className="sr-only" data-testid="summary">
+            Scams caught: {summary.scamsCaught}/{summary.scamTotal} · False alarms: {summary.falseAlarms}/{summary.safeTotal} · Noisy: {summary.noisyCaught}/{summary.scamTotal}
+          </p>
+          {stats.map((s) => (
+            <div key={s.label} className="rounded-4xl bg-surface p-5 shadow-card ring-1 ring-ink/[0.06]" aria-hidden="true">
+              <p className="font-display text-4xl font-bold tabular-nums">{s.value}</p>
+              <p className="mt-1 text-base font-medium text-muted">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {check.phase.kind !== "idle" && (
+        <div className="mx-auto w-full max-w-xl">
           <FlowRouter
             check={check}
             status={status}
@@ -146,62 +166,74 @@ function DemoInner({ language, onLanguage }: { language: Language; onLanguage: (
             userName={settings.name}
             inline
           />
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="mx-auto max-w-3xl px-4 pb-10">
-        <h2 className="mb-3 mt-6 text-3xl font-bold text-calm-800">Samples</h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
+      <section className="flex flex-col gap-4">
+        <h2 className="text-[1.75rem] font-bold">Samples</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SAMPLES.map((s, i) => (
             <li key={s.id}>
               <button
                 type="button"
                 onClick={() => runOne(s)}
-                className="flex h-full min-h-[64px] w-full flex-col items-start gap-1 rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-calm-100 hover:bg-calm-100"
+                className="group flex h-full min-h-[64px] w-full items-start gap-3 rounded-3xl bg-surface p-4 text-left shadow-card ring-1 ring-ink/[0.06] transition hover:-translate-y-0.5 hover:shadow-lift"
               >
-                <span className="text-xl font-bold">
-                  {i + 1}. {s.title}
+                <span className="flex flex-1 flex-col gap-2">
+                  <span
+                    className={`self-start rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${
+                      isScam(s) ? "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-200" : "bg-emerald-50 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200"
+                    }`}
+                  >
+                    {isScam(s) ? "Scam" : "Safe"}
+                  </span>
+                  <span className="text-lg font-semibold leading-snug">
+                    {i + 1}. {s.title}
+                  </span>
+                  <span className="text-sm text-muted">
+                    Expected: {s.expectedCategory} / {s.expectedRisk === "scam" ? "high or medium" : "low"}
+                  </span>
                 </span>
-                <span className="text-base text-stone-700">
-                  Expected: {s.expectedCategory} / {s.expectedRisk === "scam" ? "high or medium" : "low"}
-                </span>
+                <ChevronRightIcon size={20} className="mt-1 shrink-0 text-muted/60 transition group-hover:translate-x-0.5" />
               </button>
             </li>
           ))}
         </ul>
+      </section>
 
-        {rows && (
-          <div className="mt-8 overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-left text-base" data-testid="results">
-              <caption className="sr-only">Accuracy results</caption>
-              <thead>
-                <tr className="bg-calm-100">
-                  <th scope="col" className="p-2">Sample</th>
-                  <th scope="col" className="p-2">Expected</th>
-                  <th scope="col" className="p-2">Got (clean)</th>
-                  <th scope="col" className="p-2">Clean</th>
-                  <th scope="col" className="p-2">Got (noisy)</th>
-                  <th scope="col" className="p-2">Noisy</th>
+      {rows && (
+        <div className="overflow-x-auto rounded-4xl bg-surface p-2 shadow-card ring-1 ring-ink/[0.06]">
+          <table className="w-full min-w-[640px] border-collapse text-left text-base" data-testid="results">
+            <caption className="sr-only">Accuracy results</caption>
+            <thead>
+              <tr className="text-sm text-muted">
+                <th scope="col" className="p-3 font-semibold">Sample</th>
+                <th scope="col" className="p-3 font-semibold">Expected</th>
+                <th scope="col" className="p-3 font-semibold">Got (clean)</th>
+                <th scope="col" className="p-3 font-semibold">Clean</th>
+                <th scope="col" className="p-3 font-semibold">Got (noisy)</th>
+                <th scope="col" className="p-3 font-semibold">Noisy</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.sample.id} className="border-t border-ink/[0.07] align-top">
+                  <td className="p-3 font-semibold">{row.sample.title}</td>
+                  <td className="p-3">{row.sample.expectedCategory} / {row.sample.expectedRisk === "scam" ? "high|medium" : "low"}</td>
+                  <td className="p-3">{short(row.clean)}</td>
+                  <td className={`whitespace-nowrap p-3 font-bold ${cleanPass(row) ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"}`}>{cleanPass(row) ? "✓ pass" : "✗ fail"}</td>
+                  <td className="p-3" title={row.noisyText}>{short(row.noisy)}</td>
+                  <td className={`whitespace-nowrap p-3 font-bold ${noisyPass(row) ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"}`}>{noisyLabel(row)}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.sample.id} className="border-b border-calm-100 align-top">
-                    <td className="p-2 font-semibold">{row.sample.title}</td>
-                    <td className="p-2">{row.sample.expectedCategory} / {row.sample.expectedRisk === "scam" ? "high|medium" : "low"}</td>
-                    <td className="p-2">{short(row.clean)}</td>
-                    <td className={`whitespace-nowrap p-2 font-bold ${cleanPass(row) ? "text-green-800" : "text-red-800"}`}>{cleanPass(row) ? "✓ pass" : "✗ fail"}</td>
-                    <td className="p-2" title={row.noisyText}>{short(row.noisy)}</td>
-                    <td className={`whitespace-nowrap p-2 font-bold ${noisyPass(row) ? "text-green-800" : "text-red-800"}`}>{noisyLabel(row)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="mt-2 text-sm text-stone-600">Noisy text shows on hover. Noisy rows pass when a scam still comes back high or medium, and when a safe call is not marked red. A safe call that turns amber under noise is &ldquo;cautious&rdquo;: Hoshiyar asks you to check rather than guess.</p>
-          </div>
-        )}
-      </div>
-    </>
+              ))}
+            </tbody>
+          </table>
+          <p className="p-3 text-sm text-muted">
+            Noisy text shows on hover. Noisy rows pass when a scam still comes back high or medium, and when a safe call is not marked red. A safe call that turns amber under noise is &ldquo;cautious&rdquo;: Hoshiyar asks you to check rather than guess.
+          </p>
+        </div>
+      )}
+    </main>
   );
 }
 
@@ -211,16 +243,10 @@ export function DemoRunner() {
   const language = override ?? (ready ? settings.language : "hi");
   return (
     <I18nProvider language={language}>
-      <header className="flex items-center justify-between gap-2 border-b border-calm-100 bg-white px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 text-calm-800" aria-label="Hoshiyar home">
-          <ShieldIcon size={32} />
-          <span className="text-3xl font-extrabold tracking-tight">Hoshiyar</span>
-        </Link>
-        <Link href="/" className="inline-flex min-h-[48px] items-center text-lg underline underline-offset-4">
-          ← App
-        </Link>
-      </header>
-      <DemoInner language={language} onLanguage={setOverride} />
+      <div className="page-glow min-h-dvh">
+        <SiteHeader />
+        <DemoInner language={language} onLanguage={setOverride} />
+      </div>
     </I18nProvider>
   );
 }

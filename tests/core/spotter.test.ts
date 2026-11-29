@@ -115,4 +115,10 @@ describe("detectScam: unsure is never green", () => {
     const r = detectScam("doctor clinic appointment reminder, but first share your OTP");
     expect(r.risk).toBe("high");
   });
+
+  it("never shows a stray one-letter word inside a suspicious phrase", () => {
+    const r = detectScam("He said he is from CBI police, I am under digital arrest, stay on video call and transfer money");
+    expect(r.risk).toBe("high");
+    for (const flag of r.redFlags) expect(flag.split(/\s+/).every((w) => w.length > 1)).toBe(true);
+  });
 });

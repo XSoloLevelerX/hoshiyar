@@ -15,12 +15,18 @@ export const metadata: Metadata = {
     type: "website",
   },
   appleWebApp: { capable: true, title: "Hoshiyar", statusBarStyle: "default" },
+  // Older iOS versions read only this tag to open the Home Screen app without Safari's toolbars.
+  other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#17161c",
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f4ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e11" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
