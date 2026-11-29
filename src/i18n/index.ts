@@ -27,3 +27,12 @@ export const ONBOARD_GREETING_ROMAN = "Namaste! Apni bhasha chuniye";
 export function format(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
 }
+
+/** English names, shown under each native name in the language picker. */
+export const LANGUAGE_ENGLISH_NAMES: Record<Language, string> = {
+  hi: "Hindi",
+  en: "English",
+  mr: "Marathi",
+  ta: "Tamil",
+  bn: "Bengali",
+};

@@ -4,18 +4,18 @@ import { getCategoryLabel, type RiskLevel } from "@/core";
 import { useSpeak } from "@/hooks/useSpeak";
 import type { HistoryItem } from "@/lib/storage";
 import { useI18n } from "./I18nProvider";
-import { ReplayIcon, TrashIcon } from "./icons";
-import { Button } from "./ui";
+import { CheckCircleIcon, ClockIcon, LockIcon, OctagonAlertIcon, ReplayIcon, TrashIcon, TriangleAlertIcon } from "./icons";
+import { BackButton } from "./ui";
 
-const TONE: Record<RiskLevel, string> = {
-  high: "border-l-red-700",
-  medium: "border-l-amber-400",
-  low: "border-l-green-700",
-};
 const CHIP: Record<RiskLevel, string> = {
-  high: "bg-red-700 text-white",
-  medium: "bg-amber-300 text-stone-900",
-  low: "bg-green-700 text-white",
+  high: "bg-red-600 text-white",
+  medium: "bg-amber-400 text-stone-950",
+  low: "bg-emerald-700 text-white",
+};
+const RISK_ICON: Record<RiskLevel, typeof OctagonAlertIcon> = {
+  high: OctagonAlertIcon,
+  medium: TriangleAlertIcon,
+  low: CheckCircleIcon,
 };
 
 interface HistoryViewProps {
@@ -33,61 +33,82 @@ export function HistoryView({ items, serverTts, onRemove, onClear, onBack }: His
   const riskWord = (risk: RiskLevel) => (risk === "high" ? t.riskHigh : risk === "medium" ? t.riskMedium : t.riskLow);
 
   return (
-    <div className="flex flex-col gap-4 px-5 py-6">
-      <h1 className="text-4xl font-extrabold text-calm-800">{t.historyTitle}</h1>
+    <div className="flex flex-1 flex-col gap-5 px-5 pb-8 pt-3">
+      <div className="flex flex-col gap-1">
+        <BackButton label={t.back} onClick={onBack} />
+        <h1 className="text-[2.1rem] font-bold leading-tight">{t.historyTitle}</h1>
+        <p className="flex items-center gap-1.5 text-base text-muted">
+          <LockIcon size={16} />
+          {t.historyPrivacy}
+        </p>
+      </div>
       {items.length === 0 ? (
-        <p className="rounded-3xl bg-white p-6 text-xl shadow-sm ring-1 ring-calm-100">{t.historyEmpty}</p>
+        <div className="flex flex-col items-center gap-3 rounded-4xl bg-surface px-6 py-12 text-center shadow-card ring-1 ring-ink/[0.06]">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-fill text-muted">
+            <ClockIcon size={28} />
+          </span>
+          <p className="text-lg text-muted">{t.historyEmpty}</p>
+        </div>
       ) : (
         <>
           <ul className="flex flex-col gap-3">
-            {items.map((item) => (
-              <li key={item.id} className={`rounded-3xl border-l-8 bg-white shadow-sm ring-1 ring-calm-100 ${TONE[item.risk]}`}>
-                <button
-                  type="button"
-                  onClick={() => void speak(item.advice, item.language)}
-                  className="flex w-full flex-col items-start gap-1 rounded-3xl p-4 text-left hover:bg-calm-50"
-                  aria-label={`${riskWord(item.risk)}, ${getCategoryLabel(item.category, language)}. ${t.tapToListen}`}
-                >
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className={`rounded-full px-3 py-0.5 text-base font-bold ${CHIP[item.risk]}`}>{riskWord(item.risk)}</span>
-                    <span className="text-xl font-bold">{getCategoryLabel(item.category, language)}</span>
-                  </span>
-                  <time dateTime={item.at} className="text-base text-stone-600">
-                    {new Date(item.at).toLocaleString(language === "en" ? "en-IN" : `${language}-IN`, { dateStyle: "medium", timeStyle: "short" })}
-                  </time>
-                  <span className="mt-1 text-lg" lang={item.language}>{item.advice}</span>
-                  <span className="mt-1 inline-flex items-center gap-2 text-base font-semibold text-calm-700">
-                    <ReplayIcon size={20} />
-                    {t.tapToListen}
-                  </span>
-                </button>
-                <div className="flex justify-end px-3 pb-3">
+            {items.map((item) => {
+              const Icon = RISK_ICON[item.risk];
+              return (
+                <li key={item.id} className="overflow-hidden rounded-4xl bg-surface shadow-card ring-1 ring-ink/[0.06]">
                   <button
                     type="button"
-                    onClick={() => onRemove(item.id)}
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl px-3 text-base font-semibold text-stone-700 hover:bg-stone-100"
+                    onClick={() => void speak(item.advice, item.language)}
+                    className="flex w-full flex-col items-start gap-2 p-5 text-left transition hover:bg-fill/60"
+                    aria-label={`${riskWord(item.risk)}, ${getCategoryLabel(item.category, language)}. ${t.tapToListen}`}
                   >
-                    <TrashIcon size={20} />
-                    {t.deleteItem}
+                    <span className="flex w-full items-center justify-between gap-2">
+                      <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-0.5 text-sm font-bold ${CHIP[item.risk]}`}>
+                        <Icon size={16} />
+                        {riskWord(item.risk)}
+                      </span>
+                      <time dateTime={item.at} className="text-right text-sm text-muted">
+                        {new Date(item.at).toLocaleString(language === "en" ? "en-IN" : `${language}-IN`, { dateStyle: "medium", timeStyle: "short" })}
+                      </time>
+                    </span>
+                    <span className="text-xl font-bold leading-snug">{getCategoryLabel(item.category, language)}</span>
+                    <span className="line-clamp-3 text-base leading-relaxed text-muted" lang={item.language}>
+                      {item.advice}
+                    </span>
                   </button>
-                </div>
-              </li>
-            ))}
+                  <div className="flex items-center justify-between border-t border-ink/[0.07] px-2">
+                    <button
+                      type="button"
+                      onClick={() => void speak(item.advice, item.language)}
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl px-3 text-base font-semibold text-accent hover:bg-accent/10"
+                    >
+                      <ReplayIcon size={20} />
+                      {t.tapToListen}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRemove(item.id)}
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl px-3 text-base font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                    >
+                      <TrashIcon size={20} />
+                      {t.deleteItem}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
-          <Button
-            variant="secondary"
+          <button
+            type="button"
             onClick={() => {
               if (window.confirm(t.clearConfirm)) onClear();
             }}
-            className="w-full"
+            className="inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl bg-surface text-lg font-semibold text-red-600 shadow-card ring-1 ring-ink/10 hover:bg-red-500/5 dark:text-red-400"
           >
             {t.clearAll}
-          </Button>
+          </button>
         </>
       )}
-      <Button variant="ghost" onClick={onBack} className="w-full">
-        {t.back}
-      </Button>
     </div>
   );
 }

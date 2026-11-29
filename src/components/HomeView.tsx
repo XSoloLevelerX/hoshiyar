@@ -3,10 +3,11 @@
 import { useRef, useState } from "react";
 import { HELPLINE } from "@/core";
 import type { ServiceStatus } from "@/hooks/useStatus";
+import { StatusPill } from "./Header";
 import { useI18n } from "./I18nProvider";
 import { HoldButton } from "./HoldButton";
-import { KeyboardIcon, PhoneIcon, ShieldIcon, UploadIcon } from "./icons";
-import { Button, KeyBadge } from "./ui";
+import { KeyboardIcon, PhoneIcon, ShieldIcon, UploadIcon, WifiOffIcon } from "./icons";
+import { Button, IconTile, KeyBadge, ListGroup, ListRowButton } from "./ui";
 
 interface HomeViewProps {
   status: ServiceStatus;
@@ -51,25 +52,28 @@ export function HomeView({
   };
 
   return (
-    <div className="flex flex-col items-center gap-5 px-5 pb-4 pt-6">
+    <div className="flex flex-col items-center gap-6 px-5 pb-6 pt-5">
       {!online && <OfflineRules />}
 
-      <div className="w-full text-center">
-        <h1 className="text-4xl font-extrabold text-calm-800">{userName.trim() ? fmt(t.greetingNamed, { name: userName.trim() }) : t.greeting}</h1>
-        <p className="mt-2 text-xl text-stone-700">{t.holdHint}</p>
+      <div className="flex w-full flex-col items-center gap-4 text-center">
+        <StatusPill status={status} />
+        <div>
+          <h1 className="text-[2.1rem] font-bold leading-tight">{userName.trim() ? fmt(t.greetingNamed, { name: userName.trim() }) : t.greeting}</h1>
+          <p className="mx-auto mt-1.5 max-w-sm text-lg leading-snug text-muted">{t.holdHint}</p>
+        </div>
       </div>
 
       <HoldButton active={recording} level={level} seconds={seconds} onStart={onStart} onEnd={onEnd} />
 
-      <div className="min-h-[2.5rem] w-full" aria-live="polite">
+      <div className="-mt-3 w-full empty:hidden sm:min-h-[2rem]" aria-live="polite">
         {recording ? (
-          <p className="rounded-3xl bg-white px-6 py-5 text-left text-3xl font-semibold leading-snug text-ink shadow-sm ring-1 ring-calm-100">
-            {interim ? interim : <span className="text-stone-500">{t.holdRelease}</span>}
-            <span className="ml-1 inline-block h-8 w-[3px] translate-y-1 animate-caret bg-violet-500" aria-hidden="true" />
+          <p className="animate-rise rounded-3xl bg-surface px-5 py-4 text-left text-2xl font-medium leading-snug shadow-card ring-1 ring-ink/[0.06]">
+            {interim ? interim : <span className="text-muted">{t.holdRelease}</span>}
+            <span className="ml-1 inline-block h-7 w-[3px] translate-y-1 animate-caret rounded-full bg-accent" aria-hidden="true" />
           </p>
         ) : (
-          <p className="hidden items-center justify-center gap-2 text-base text-stone-600 sm:flex">
-            <kbd className="rounded-lg border border-b-4 border-calm-100 bg-white px-3 py-1 font-sans text-sm font-semibold text-ink shadow-sm">Space</kbd>
+          <p className="hidden text-center text-sm text-muted [@media(hover:hover)]:block">
+            <kbd className="mr-1.5 rounded-md bg-surface px-2 py-0.5 font-sans text-xs font-semibold text-ink shadow-card ring-1 ring-ink/10">Space</kbd>
             {t.keyboardHint}
           </p>
         )}
@@ -89,43 +93,15 @@ export function HomeView({
             e.target.value = "";
           }}
         />
-        <Button
-          variant="secondary"
-          onClick={() => {
-            if (status.stt) fileInput.current?.click();
-            else setNoteTip((v) => !v);
-          }}
-          aria-expanded={status.stt ? undefined : noteTip}
-          className="w-full"
-        >
-          <UploadIcon size={28} />
-          <span className="whitespace-nowrap">{t.uploadVoice}</span>
-          {!status.stt && <KeyBadge label={t.keyNotSet} />}
-        </Button>
-        {noteTip && !status.stt && (
-          <div className="rounded-2xl bg-calm-100 p-4 text-lg" role="note">
-            <p>{t.voiceNoteNeedsKey}</p>
-            <Button variant="ghost" onClick={openTyping} className="mt-1 w-full">
-              <KeyboardIcon size={26} />
-              {t.typeInstead}
-            </Button>
-          </div>
-        )}
-
-        {!typing ? (
-          <Button variant="secondary" onClick={openTyping} className="w-full">
-            <KeyboardIcon size={28} />
-            {t.typeInstead}
-          </Button>
-        ) : (
+        {typing ? (
           <form
-            className="flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-calm-100"
+            className="flex animate-rise flex-col gap-3 rounded-4xl bg-surface p-4 shadow-card ring-1 ring-ink/[0.06]"
             onSubmit={(e) => {
               e.preventDefault();
               if (text.trim()) onSubmitText(text);
             }}
           >
-            <label htmlFor="type-input" className="text-xl font-semibold text-calm-800">
+            <label htmlFor="type-input" className="px-1 text-lg font-semibold">
               {t.typeInstead}
             </label>
             <textarea
@@ -136,9 +112,9 @@ export function HomeView({
               placeholder={t.typePlaceholder}
               rows={4}
               maxLength={2000}
-              className="w-full rounded-2xl border-2 border-calm-600 p-4 text-xl"
+              className="w-full resize-none rounded-2xl bg-fill/70 p-4 text-lg leading-snug outline-none ring-1 ring-ink/10 placeholder:text-muted/80 focus:bg-surface focus:ring-2 focus:ring-accent"
             />
-            <div className="flex gap-3">
+            <div className="flex gap-2">
               <Button type="submit" disabled={!text.trim()} className="flex-1">
                 {t.checkText}
               </Button>
@@ -147,6 +123,43 @@ export function HomeView({
               </Button>
             </div>
           </form>
+        ) : (
+          <ListGroup>
+            <ListRowButton
+              icon={
+                <IconTile tone="accent">
+                  <KeyboardIcon size={22} />
+                </IconTile>
+              }
+              label={t.typeInstead}
+              onClick={openTyping}
+            />
+            <ListRowButton
+              icon={
+                <IconTile>
+                  <UploadIcon size={22} />
+                </IconTile>
+              }
+              label={t.uploadVoice}
+              trailing={status.stt ? undefined : <KeyBadge label={t.keyNotSet} />}
+              onClick={() => {
+                if (status.stt) fileInput.current?.click();
+                else setNoteTip((v) => !v);
+              }}
+              aria-expanded={status.stt ? undefined : noteTip}
+            />
+          </ListGroup>
+        )}
+        {noteTip && !status.stt && (
+          <div className="animate-rise rounded-3xl bg-fill p-4 text-base leading-relaxed" role="note">
+            <p>{t.voiceNoteNeedsKey}</p>
+            {!typing && (
+              <Button variant="tinted" onClick={openTyping} className="mt-3 w-full">
+                <KeyboardIcon size={22} />
+                {t.typeInstead}
+              </Button>
+            )}
+          </div>
         )}
       </div>
 
@@ -155,16 +168,18 @@ export function HomeView({
   );
 }
 
-function HelplineButton({ dark = false }: { dark?: boolean }) {
+function HelplineButton({ solid = false }: { solid?: boolean }) {
   const { t } = useI18n();
   return (
     <a
       href={`tel:${HELPLINE}`}
-      className={`inline-flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl px-6 py-3 text-2xl font-extrabold ${
-        dark ? "bg-stone-900 text-white" : "border-2 border-red-700 bg-white text-red-800 hover:bg-red-50"
+      className={`inline-flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-3 text-xl font-bold transition active:scale-[0.98] ${
+        solid
+          ? "bg-red-600 text-white shadow-lift hover:bg-red-700"
+          : "bg-red-50 text-red-700 ring-1 ring-red-200 hover:bg-red-100 dark:bg-red-500/15 dark:text-red-200 dark:ring-red-500/30"
       }`}
     >
-      <PhoneIcon size={28} />
+      <PhoneIcon size={24} />
       {t.call1930}
     </a>
   );
@@ -174,17 +189,22 @@ function HelplineButton({ dark = false }: { dark?: boolean }) {
 function SafetyCard() {
   const { t } = useI18n();
   return (
-    <section className="w-full rounded-3xl bg-white p-5 shadow-sm ring-1 ring-calm-100" aria-labelledby="rules-title">
-      <h2 id="rules-title" className="flex items-center gap-2 text-2xl font-extrabold text-calm-800">
-        <ShieldIcon size={28} />
+    <section className="w-full rounded-4xl bg-surface p-5 shadow-card ring-1 ring-ink/[0.06]" aria-labelledby="rules-title">
+      <h2 id="rules-title" className="flex items-center gap-2.5 text-xl font-bold">
+        <ShieldIcon size={24} className="text-accent" />
         {t.rulesTitle}
       </h2>
-      <ol className="my-3 list-decimal space-y-1 pl-7 text-xl text-stone-900">
-        <li>{t.rule1}</li>
-        <li>{t.rule2}</li>
-        <li>{t.rule3}</li>
+      <ol className="my-4 flex flex-col gap-3">
+        {[t.rule1, t.rule2, t.rule3].map((rule, i) => (
+          <li key={rule} className="flex items-start gap-3 text-lg leading-snug">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-bg" aria-hidden="true">
+              {i + 1}
+            </span>
+            {rule}
+          </li>
+        ))}
       </ol>
-      <p className="mb-2 text-base font-semibold text-stone-600">{t.helplineLine}</p>
+      <p className="mb-2 text-sm font-semibold text-muted">{t.helplineLine}</p>
       <HelplineButton />
     </section>
   );
@@ -194,15 +214,18 @@ function SafetyCard() {
 export function OfflineRules() {
   const { t } = useI18n();
   return (
-    <section className="w-full rounded-3xl bg-amber-100 p-5 ring-2 ring-amber-500" aria-live="polite">
-      <h2 className="text-2xl font-extrabold text-stone-900">{t.offlineTitle}</h2>
-      <p className="mt-1 text-lg text-stone-800">{t.offlineHint}</p>
-      <ol className="my-3 list-decimal space-y-1 pl-6 text-xl font-semibold text-stone-900">
+    <section className="w-full rounded-4xl bg-amber-50 p-5 ring-1 ring-amber-300 dark:bg-amber-400/10 dark:ring-amber-400/30" aria-live="polite">
+      <h2 className="flex items-center gap-2.5 text-xl font-bold">
+        <WifiOffIcon size={24} className="text-amber-700 dark:text-amber-300" />
+        {t.offlineTitle}
+      </h2>
+      <p className="mt-1 text-base text-muted">{t.offlineHint}</p>
+      <ol className="my-3 list-decimal space-y-1 pl-6 text-lg font-semibold">
         <li>{t.rule1}</li>
         <li>{t.rule2}</li>
         <li>{t.rule3}</li>
       </ol>
-      <HelplineButton dark />
+      <HelplineButton solid />
     </section>
   );
 }

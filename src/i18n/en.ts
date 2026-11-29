@@ -97,6 +97,16 @@ export const en = {
   installMacSafari: "On Mac in Safari: open the File menu, then “Add to Dock”.",
   installOther: "In Chrome or Edge: click the install icon at the right of the address bar.",
   installDone: "Installed. Open Hoshiyar from your Home Screen or Dock.",
+  heroTitle: "Got a strange call? Ask Hoshiyar.",
+  heroBody: "Tell it what the caller said, in your own words and language. Hoshiyar names the scam out loud, alerts your family on WhatsApp and points you to 1930.",
+  step1: "Hold the button and say what the caller told you",
+  step2: "Hear the answer aloud, in your language",
+  step3: "Tell your family on WhatsApp, or call 1930",
+  trustFree: "No sign-up, free to use",
+  trustPrivate: "Nothing is stored on our server",
+  whatToDo: "What to do now",
+  historyPrivacy: "Saved only on this phone.",
+  stepOf: "Step {n} of {total}",
 } as const;
 
 export type Dict = { [K in keyof typeof en]: string };

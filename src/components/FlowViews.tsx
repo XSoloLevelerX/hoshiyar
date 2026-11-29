@@ -4,16 +4,18 @@ import { useEffect } from "react";
 import type { Phase, Problem } from "@/hooks/useCheck";
 import { useSpeak } from "@/hooks/useSpeak";
 import { useI18n } from "./I18nProvider";
-import { SpinnerIcon } from "./icons";
+import { SpinnerIcon, TriangleAlertIcon } from "./icons";
 import { Button } from "./ui";
 
 /** "Listening…" then "Checking…", with the transcript big once we have it. */
 export function WorkingView({ phase, onRedo }: { phase: Extract<Phase, { kind: "working" }>; onRedo: () => void }) {
   const { t } = useI18n();
   return (
-    <div className="flex flex-col items-center gap-6 px-5 py-10 text-center" aria-live="polite">
-      <SpinnerIcon size={72} className="text-calm-700" />
-      <p className="text-4xl font-extrabold text-calm-800">{phase.stage === "listening" ? t.listening : t.checking}</p>
+    <div className="flex flex-1 flex-col items-center gap-6 px-5 py-12 text-center" aria-live="polite">
+      <span className="flex h-24 w-24 items-center justify-center rounded-full bg-surface shadow-card ring-1 ring-ink/[0.06]">
+        <SpinnerIcon size={44} className="text-accent" />
+      </span>
+      <p className="font-display text-3xl font-bold">{phase.stage === "listening" ? t.listening : t.checking}</p>
       {phase.transcript && <Transcript text={phase.transcript} onRedo={onRedo} />}
     </div>
   );
@@ -22,9 +24,9 @@ export function WorkingView({ phase, onRedo }: { phase: Extract<Phase, { kind: "
 export function Transcript({ text, onRedo }: { text: string; onRedo: () => void }) {
   const { t } = useI18n();
   return (
-    <div className="w-full rounded-3xl bg-white p-5 text-left shadow-sm ring-1 ring-calm-100">
-      <p className="text-xl font-semibold text-calm-800">{t.youSaid}</p>
-      <p className="my-2 text-3xl font-bold leading-snug">{text}</p>
+    <div className="w-full animate-rise rounded-4xl bg-surface p-5 text-left shadow-card ring-1 ring-ink/[0.06]">
+      <p className="text-sm font-semibold text-muted">{t.youSaid}</p>
+      <p className="my-2 text-2xl font-medium leading-snug">&ldquo;{text}&rdquo;</p>
       <Button variant="secondary" onClick={onRedo} className="mt-2 w-full">
         {t.redo}
       </Button>
@@ -64,15 +66,18 @@ export function ProblemView({
   }, [message, language, speak]);
 
   return (
-    <div className="flex flex-col items-center gap-5 px-5 py-8 text-center" role="alert">
-      <p className="rounded-3xl bg-amber-100 p-6 text-3xl font-bold leading-snug text-stone-900 ring-2 ring-amber-500">
-        {message}
-      </p>
-      {transcript && (
-        <p className="text-xl text-stone-700">
-          <span className="font-semibold">{t.youSaid}</span> {transcript}
-        </p>
-      )}
+    <div className="flex flex-col gap-4 px-5 py-8" role="alert">
+      <div className="flex animate-rise flex-col items-center gap-4 rounded-4xl bg-amber-50 p-6 text-center ring-1 ring-amber-300 dark:bg-amber-400/10 dark:ring-amber-400/30">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-400 text-stone-950">
+          <TriangleAlertIcon size={34} />
+        </span>
+        <p className="font-display text-2xl font-bold leading-snug">{message}</p>
+        {transcript && (
+          <p className="text-lg text-muted">
+            <span className="font-semibold">{t.youSaid}</span> {transcript}
+          </p>
+        )}
+      </div>
       <Button onClick={onRetry} className="w-full">
         {t.tryAgain}
       </Button>

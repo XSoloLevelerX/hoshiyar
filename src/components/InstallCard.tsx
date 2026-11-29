@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { currentInstallEnv, installPath, promptInstall, subscribeInstall, type InstallPath } from "@/lib/install";
 import { useI18n } from "./I18nProvider";
-import { Button } from "./ui";
+import { CheckIcon, DownloadIcon } from "./icons";
+import { Button, IconTile } from "./ui";
 
 /** Settings card that installs Hoshiyar as an app, or explains how on this device. */
 export function InstallCard() {
@@ -26,16 +27,19 @@ export function InstallCard() {
   };
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="install-title">
-      <h2 id="install-title" className="text-2xl font-bold">
-        {t.installTitle}
-      </h2>
+    <section className="flex flex-col gap-4 rounded-4xl bg-surface p-5 shadow-card ring-1 ring-ink/[0.06]" aria-labelledby="install-title">
+      <div className="flex items-center gap-3">
+        <IconTile tone={path === "installed" ? "green" : "accent"}>{path === "installed" ? <CheckIcon size={22} /> : <DownloadIcon size={22} />}</IconTile>
+        <h2 id="install-title" className="text-xl font-bold leading-snug">
+          {t.installTitle}
+        </h2>
+      </div>
       {path === "prompt" ? (
-        <Button variant="secondary" className="w-full" onClick={() => void promptInstall()}>
+        <Button variant="tinted" className="w-full" onClick={() => void promptInstall()}>
           {t.installButton}
         </Button>
       ) : (
-        <p className="text-lg text-stone-700" role="status">
+        <p className="text-base leading-relaxed text-muted" role="status">
           {hint[path]}
         </p>
       )}
