@@ -1,49 +1,113 @@
 "use client";
 
 import { useState } from "react";
+import type { Language } from "@/core";
+import type { ServiceStatus } from "@/hooks/useStatus";
 import { isValidWhatsAppNumber } from "@/lib/whatsapp";
 import type { Contact, Settings } from "@/lib/storage";
-import type { Language } from "@/core";
 import { useI18n } from "./I18nProvider";
+import { CheckIcon } from "./icons";
+import { InstallCard } from "./InstallCard";
 import { LanguagePicker } from "./LanguagePicker";
 import { ContactsEditor, NameField } from "./ProfileForm";
-import { Button } from "./ui";
+import { BackButton, Button, KeyBadge, ListGroup, SectionLabel, StickyActions } from "./ui";
 
-export function SettingsView({ settings, onSave, onBack }: { settings: Settings; onSave: (patch: Partial<Settings>) => void; onBack: () => void }) {
+interface SettingsViewProps {
+  settings: Settings;
+  status: ServiceStatus;
+  onSave: (patch: Partial<Settings>) => void;
+  onBack: () => void;
+}
+
+export function SettingsView({ settings, status, onSave, onBack }: SettingsViewProps) {
   const { t } = useI18n();
   const [language, setLanguage] = useState<Language>(settings.language);
   const [name, setName] = useState(settings.name);
   const [contacts, setContacts] = useState<Contact[]>(settings.contacts);
   const [saved, setSaved] = useState(false);
+  const services: Array<[string, boolean]> = [
+    [t.svcStt, status.stt],
+    [t.svcLlm, status.llm],
+    [t.svcTts, status.tts],
+  ];
 
   return (
     <form
-      className="flex flex-col gap-6 px-5 py-6"
+      className="flex flex-1 flex-col gap-7 px-5 pt-3"
       onSubmit={(e) => {
         e.preventDefault();
         onSave({ language, name: name.trim(), contacts: contacts.filter((c) => isValidWhatsAppNumber(c.number)) });
         setSaved(true);
       }}
     >
-      <h1 className="text-4xl font-extrabold text-calm-800">{t.settingsTitle}</h1>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-2xl font-bold">{t.languageLabel}</h2>
-        <LanguagePicker value={language} onChange={(l) => { setLanguage(l); setSaved(false); }} />
+      <div className="flex flex-col gap-1">
+        <BackButton label={t.back} onClick={onBack} />
+        <h1 className="text-[2.1rem] font-bold leading-tight">{t.settingsTitle}</h1>
+      </div>
+
+      <section className="flex flex-col gap-2.5">
+        <SectionLabel>{t.languageLabel}</SectionLabel>
+        <LanguagePicker
+          value={language}
+          onChange={(l) => {
+            setLanguage(l);
+            setSaved(false);
+          }}
+        />
       </section>
-      <NameField value={name} onChange={(v) => { setName(v); setSaved(false); }} />
-      <section className="flex flex-col gap-3">
-        <h2 className="text-2xl font-bold">{t.contactsLabel}</h2>
-        <ContactsEditor contacts={contacts} onChange={(c) => { setContacts(c); setSaved(false); }} />
+
+      <NameField
+        value={name}
+        onChange={(v) => {
+          setName(v);
+          setSaved(false);
+        }}
+      />
+
+      <section className="flex flex-col gap-2.5">
+        <SectionLabel>{t.contactsLabel}</SectionLabel>
+        <ContactsEditor
+          contacts={contacts}
+          onChange={(c) => {
+            setContacts(c);
+            setSaved(false);
+          }}
+        />
       </section>
-      <Button type="submit" className="w-full">
-        {t.save}
-      </Button>
-      <p className="min-h-[1.5rem] text-center text-xl font-semibold text-green-800" role="status">
-        {saved ? t.saved : ""}
-      </p>
-      <Button variant="ghost" onClick={onBack}>
-        {t.back}
-      </Button>
+
+      <InstallCard />
+
+      <section className="flex flex-col gap-2.5" aria-labelledby="services-title">
+        <SectionLabel id="services-title">{t.servicesTitle}</SectionLabel>
+        <ListGroup>
+          {services.map(([label, on]) => (
+            <div key={label} className="flex min-h-[60px] items-center justify-between gap-3 px-5 py-3">
+              <span className="flex flex-col">
+                <span className="text-lg font-semibold leading-snug">{label}</span>
+                {!on && <span className="text-sm text-muted">{t.svcBrowser}</span>}
+              </span>
+              {on ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-sm font-semibold text-emerald-900 dark:bg-emerald-400/15 dark:text-emerald-200">
+                  <CheckIcon size={14} strokeWidth={3} />
+                  {t.svcOn}
+                </span>
+              ) : (
+                <KeyBadge label={t.keyNotSet} />
+              )}
+            </div>
+          ))}
+        </ListGroup>
+      </section>
+
+      <StickyActions>
+        <Button type="submit" className="w-full">
+          {saved && <CheckIcon size={22} strokeWidth={2.75} />}
+          {saved ? t.saved : t.save}
+        </Button>
+        <span className="sr-only" role="status">
+          {saved ? t.saved : ""}
+        </span>
+      </StickyActions>
     </form>
   );
 }

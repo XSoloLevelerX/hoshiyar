@@ -5,14 +5,15 @@ import { MAX_CONTACTS } from "@/lib/storage";
 import { useI18n } from "./I18nProvider";
 import { Button } from "./ui";
 
-const inputClass = "w-full rounded-2xl border-2 border-calm-600 bg-white p-4 text-xl";
+export const inputClass =
+  "w-full min-h-[56px] rounded-2xl bg-surface px-4 py-3 text-lg outline-none ring-1 ring-ink/15 transition placeholder:text-muted/70 focus:ring-2 focus:ring-accent";
 
 export function NameField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { t } = useI18n();
   return (
-    <label className="flex flex-col gap-2 text-xl font-semibold text-calm-800">
+    <label className="flex flex-col gap-2 px-1 text-base font-semibold text-muted">
       {t.nameLabel}
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={t.namePlaceholder} maxLength={60} autoComplete="name" className={inputClass} />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={t.namePlaceholder} maxLength={60} autoComplete="name" className={`${inputClass} font-normal text-ink`} />
     </label>
   );
 }
@@ -25,17 +26,22 @@ export function ContactsEditor({ contacts, onChange }: { contacts: Contact[]; on
     onChange(rows.map((c, i) => (i === index ? { ...c, ...patch } : c)));
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {rows.map((contact, index) => (
-        <fieldset key={index} className="flex flex-col gap-3 rounded-3xl bg-white p-4 ring-1 ring-calm-100">
-          <label className="flex flex-col gap-1 text-lg font-semibold">
+        <fieldset key={index} className="flex flex-col gap-3 rounded-4xl bg-surface p-4 shadow-card ring-1 ring-ink/[0.06]">
+          <label className="flex flex-col gap-1.5 text-base font-semibold text-muted">
             {t.contactNameLabel}
-            <input value={contact.name} onChange={(e) => set(index, { name: e.target.value })} maxLength={60} className={inputClass} />
+            <input
+              value={contact.name}
+              onChange={(e) => set(index, { name: e.target.value })}
+              maxLength={60}
+              className={`${inputClass} bg-fill/60 font-normal text-ink ring-ink/10 focus:bg-surface`}
+            />
           </label>
-          <label className="flex flex-col gap-1 text-lg font-semibold">
+          <label className="flex flex-col gap-1.5 text-base font-semibold text-muted">
             {t.contactNumberLabel}
-            <div className="flex items-center gap-2">
-              <span className="rounded-2xl bg-calm-100 px-3 py-4 text-xl font-bold" aria-hidden="true">
+            <span className="flex items-stretch overflow-hidden rounded-2xl bg-fill/60 ring-1 ring-ink/10 transition focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent">
+              <span className="flex items-center border-r border-ink/10 px-4 text-lg font-semibold text-ink" aria-hidden="true">
                 +91
               </span>
               <input
@@ -45,20 +51,20 @@ export function ContactsEditor({ contacts, onChange }: { contacts: Contact[]; on
                 autoComplete="tel-national"
                 maxLength={20}
                 placeholder="98765 43210"
-                className={inputClass}
+                className="min-h-[56px] w-full bg-transparent px-4 text-lg font-normal text-ink outline-none placeholder:text-muted/70"
               />
-            </div>
+            </span>
           </label>
           {rows.length > 1 && (
-            <Button variant="ghost" onClick={() => onChange(rows.filter((_, i) => i !== index))}>
+            <Button variant="ghost" onClick={() => onChange(rows.filter((_, i) => i !== index))} className="text-red-600 hover:bg-red-500/10 dark:text-red-400">
               {t.removeContact}
             </Button>
           )}
         </fieldset>
       ))}
       {rows.length < MAX_CONTACTS && (
-        <Button variant="secondary" onClick={() => onChange([...rows, { name: "", number: "" }])}>
-          {t.addContact}
+        <Button variant="tinted" onClick={() => onChange([...rows, { name: "", number: "" }])}>
+          + {t.addContact}
         </Button>
       )}
     </div>

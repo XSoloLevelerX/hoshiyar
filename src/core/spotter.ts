@@ -112,7 +112,12 @@ const GENERIC_SIGNALS = ["money", "urgency", "secrecy"] as const;
 function displayFlag(original: string, span: string): string {
   const lower = original.toLowerCase();
   const idx = lower.indexOf(span);
-  return idx >= 0 ? original.slice(idx, idx + span.length) : span;
+  const shown = idx >= 0 ? original.slice(idx, idx + span.length) : span;
+  // A fuzzy multi-word match can swallow a stray one-letter word ("police i"); don't show it.
+  const words = shown.split(/\s+/).filter(Boolean);
+  while (words.length > 1 && (words.at(-1)?.length ?? 0) <= 1) words.pop();
+  while (words.length > 1 && (words[0]?.length ?? 0) <= 1) words.shift();
+  return words.join(" ");
 }
 
 /**

@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { LANGUAGES } from "@/core";
+import { buttonClass } from "./ui";
+
+const field = "min-h-[48px] rounded-2xl bg-fill/60 px-4 py-2.5 font-normal text-ink outline-none ring-1 ring-ink/10 transition focus:bg-surface focus:ring-2 focus:ring-accent";
 
 const EXAMPLE = "Main CBI se bol raha hoon, aap digital arrest mein hain, kisi ko mat batana";
 
@@ -31,30 +34,30 @@ export function ApiTryIt() {
   };
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-calm-100">
-      <label className="flex flex-col gap-1 font-semibold">
+    <div className="rounded-4xl bg-surface p-5 shadow-card ring-1 ring-ink/[0.06]">
+      <label className="flex flex-col gap-1.5 text-base font-semibold text-muted">
         text
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={2000} className="rounded-xl border-2 border-calm-600 p-3 font-normal" />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={2000} className={`${field} resize-none py-3`} />
       </label>
       <div className="mt-3 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 font-semibold">
+        <label className="flex flex-col gap-1.5 text-base font-semibold text-muted">
           language
-          <select value={language} onChange={(e) => setLanguage(e.target.value)} className="min-h-[48px] rounded-xl border-2 border-calm-600 bg-white p-2">
+          <select value={language} onChange={(e) => setLanguage(e.target.value)} className={field}>
             {["auto", ...LANGUAGES].map((l) => (
               <option key={l}>{l}</option>
             ))}
           </select>
         </label>
-        <label className="flex flex-1 flex-col gap-1 font-semibold">
+        <label className="flex flex-1 flex-col gap-1.5 text-base font-semibold text-muted">
           API key (only if HOSHIYAR_API_KEYS is set)
-          <input value={apiKey} onChange={(e) => setApiKey(e.target.value)} type="password" autoComplete="off" className="min-h-[48px] rounded-xl border-2 border-calm-600 p-2 font-normal" />
+          <input value={apiKey} onChange={(e) => setApiKey(e.target.value)} type="password" autoComplete="off" className={field} />
         </label>
-        <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} className="min-h-[48px] rounded-xl bg-calm-700 px-6 font-bold text-white disabled:opacity-60">
+        <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} className={buttonClass("primary", "min-h-[48px] text-base")}>
           {busy ? "Sending…" : "Send request"}
         </button>
       </div>
       {output && (
-        <pre className="mt-4 max-h-96 overflow-auto rounded-2xl bg-stone-900 p-4 text-sm text-stone-50" aria-live="polite">
+        <pre className="mt-4 max-h-96 overflow-auto rounded-3xl bg-[#16151b] p-5 text-[0.8rem] leading-relaxed text-stone-100" aria-live="polite">
           {output}
         </pre>
       )}
@@ -89,13 +92,13 @@ export function WidgetDemo() {
   };
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-calm-100">
-      <button type="button" onClick={load} disabled={loaded} className="min-h-[48px] rounded-xl bg-calm-700 px-6 font-bold text-white disabled:opacity-60">
+    <div className="rounded-4xl bg-surface p-5 shadow-card ring-1 ring-ink/[0.06]">
+      <button type="button" onClick={load} disabled={loaded} className={buttonClass("primary", "min-h-[48px] text-base")}>
         {loaded ? "Widget loaded: use the button at the bottom right" : "Load the widget on this page"}
       </button>
-      <p className="mt-3 font-semibold">Events received by this host page:</p>
+      <p className="mt-4 text-base font-semibold text-muted">Events received by this host page:</p>
       <ul className="mt-1 font-mono text-sm" aria-live="polite">
-        {events.length === 0 ? <li className="text-stone-500">none yet</li> : events.map((e, i) => <li key={i}>{e}</li>)}
+        {events.length === 0 ? <li className="text-muted">none yet</li> : events.map((e, i) => <li key={i}>{e}</li>)}
       </ul>
     </div>
   );
