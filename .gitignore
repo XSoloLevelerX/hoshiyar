@@ -11,3 +11,6 @@ coverage
 graphify-out
 *.log
 node_modules
+.vercel
+.env*
+!.env.example
