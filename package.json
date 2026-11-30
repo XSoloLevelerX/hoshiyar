@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
-    "verify:keys": "node scripts/verify-keys.mjs"
+    "verify:keys": "node scripts/verify-keys.mjs",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",
@@ -24,6 +26,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -38,5 +42,8 @@
   },
   "overrides": {
     "postcss": "^8.5.34"
+  },
+  "engines": {
+    "node": ">=20.12"
   }
 }

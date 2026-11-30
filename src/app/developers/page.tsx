@@ -16,7 +16,7 @@ function Code({ children, label }: { children: string; label: string }) {
         </span>
         <span className="ml-2">{label}</span>
       </figcaption>
-      <pre className="overflow-x-auto p-5 text-[0.8rem] leading-relaxed text-stone-100">
+      <pre tabIndex={0} aria-label={label} className="overflow-x-auto p-5 text-[0.8rem] leading-relaxed text-stone-100">
         <code>{children}</code>
       </pre>
     </figure>

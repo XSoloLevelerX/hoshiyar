@@ -107,6 +107,16 @@ export const en = {
   whatToDo: "What to do now",
   historyPrivacy: "Saved only on this phone.",
   stepOf: "Step {n} of {total}",
+  errPhoneLength: "Enter all 10 digits of the mobile number.",
+  errPhoneStart: "Indian mobile numbers start with 6, 7, 8 or 9.",
+  errNumberRequired: "Add their WhatsApp number, or remove this person.",
+  errNameRequired: "Add a name so you know who gets the alert.",
+  errNameChars: "Use letters only.",
+  errFixFields: "Please fix the fields below.",
+  errAudioTooLong: "This voice note is longer than 60 seconds. Please choose a shorter one.",
+  errAudioInvalid: "This file could not be played as audio. Please choose a voice note.",
+  charsLeft: "{n} characters left",
+  contactLegend: "Family contact {n}",
 } as const;
 
 export type Dict = { [K in keyof typeof en]: string };

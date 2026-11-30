@@ -57,7 +57,7 @@ export function ApiTryIt() {
         </button>
       </div>
       {output && (
-        <pre className="mt-4 max-h-96 overflow-auto rounded-3xl bg-[#16151b] p-5 text-[0.8rem] leading-relaxed text-stone-100" aria-live="polite">
+        <pre tabIndex={0} aria-label="API response" className="mt-4 max-h-96 overflow-auto rounded-3xl bg-[#16151b] p-5 text-[0.8rem] leading-relaxed text-stone-100" aria-live="polite">
           {output}
         </pre>
       )}

@@ -38,6 +38,21 @@ export function summarizeFrames(frameRms: number[], durationMs: number): AudioSt
   };
 }
 
+/** Voice-note files larger than this are refused before decoding (protects low-memory phones). */
+export const MAX_NOTE_FILE_BYTES = 25 * 1024 * 1024;
+const AUDIO_EXTENSIONS = /\.(wav|mp3|m4a|aac|ogg|oga|opus|webm|flac|amr|3gp|mp4)$/i;
+
+/** Accept a picked file only if it looks like audio, by type or (for blank types) by extension. */
+export function looksLikeAudio(file: { name: string; type: string }): boolean {
+  if (file.type) return /^(audio\/|video\/(webm|mp4|3gpp|ogg))/.test(file.type);
+  return AUDIO_EXTENSIONS.test(file.name);
+}
+
+/** Seconds of audio in a 16 kHz mono 16-bit WAV produced by toWav16kMono. */
+export function wavDurationSeconds(bytes: number): number {
+  return Math.max(0, bytes - 44) / 32_000;
+}
+
 export type AudioVerdict = "ok" | "tooShort" | "tooNoisy";
 
 /** Decide whether a recording is usable at all (before the transcript is judged). */

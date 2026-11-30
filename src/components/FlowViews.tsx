@@ -34,11 +34,13 @@ export function Transcript({ text, onRedo }: { text: string; onRedo: () => void 
   );
 }
 
-const PROBLEM_TEXT: Record<Problem, "tooShort" | "tooNoisy" | "micDenied" | "micUnsupported" | "errorGeneric"> = {
+const PROBLEM_TEXT: Record<Problem, "tooShort" | "tooNoisy" | "micDenied" | "micUnsupported" | "errAudioTooLong" | "errAudioInvalid" | "errorGeneric"> = {
   tooShort: "tooShort",
   tooNoisy: "tooNoisy",
   micDenied: "micDenied",
   unsupported: "micUnsupported",
+  audioTooLong: "errAudioTooLong",
+  audioInvalid: "errAudioInvalid",
   error: "errorGeneric",
 };
 
