@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
+/** Set to a deployed URL (e.g. https://hoshiyar.vercel.app) to smoke-test production instead of a local build. */
+const REMOTE = process.env.PLAYWRIGHT_BASE_URL;
 
 /**
  * End-to-end tests against the production build. Locally they use the installed Google Chrome
@@ -13,7 +15,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: {
-    baseURL: `http://127.0.0.1:${PORT}`,
+    baseURL: REMOTE ?? `http://127.0.0.1:${PORT}`,
     channel: process.env.CI ? undefined : "chrome",
     trace: "retain-on-failure",
     locale: "en-IN",
@@ -22,10 +24,12 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"], channel: process.env.CI ? undefined : "chrome" } },
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" } },
   ],
-  webServer: {
-    command: `PORT=${PORT} npm start`,
-    url: `http://127.0.0.1:${PORT}/api/v1/health`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  webServer: REMOTE
+    ? undefined
+    : {
+        command: `PORT=${PORT} npm start`,
+        url: `http://127.0.0.1:${PORT}/api/v1/health`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 60_000,
+      },
 });
