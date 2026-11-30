@@ -3,13 +3,13 @@
 import { useState } from "react";
 import type { Language } from "@/core";
 import type { ServiceStatus } from "@/hooks/useStatus";
-import { isValidWhatsAppNumber } from "@/lib/whatsapp";
+import { cleanName, contactsToSave, hasErrors, validateContact, validateName } from "@/lib/validation";
 import type { Contact, Settings } from "@/lib/storage";
 import { useI18n } from "./I18nProvider";
 import { CheckIcon } from "./icons";
 import { InstallCard } from "./InstallCard";
 import { LanguagePicker } from "./LanguagePicker";
-import { ContactsEditor, NameField } from "./ProfileForm";
+import { ContactsEditor, NameField, focusFirstInvalid } from "./ProfileForm";
 import { BackButton, Button, KeyBadge, ListGroup, SectionLabel, StickyActions } from "./ui";
 
 interface SettingsViewProps {
@@ -25,6 +25,11 @@ export function SettingsView({ settings, status, onSave, onBack }: SettingsViewP
   const [name, setName] = useState(settings.name);
   const [contacts, setContacts] = useState<Contact[]>(settings.contacts);
   const [saved, setSaved] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [nameTouched, setNameTouched] = useState(false);
+  const nameError = validateName(name);
+  const contactErrors = contacts.map(validateContact);
+  const invalid = nameError !== null || hasErrors(contactErrors);
   const services: Array<[string, boolean]> = [
     [t.svcStt, status.stt],
     [t.svcLlm, status.llm],
@@ -34,9 +39,21 @@ export function SettingsView({ settings, status, onSave, onBack }: SettingsViewP
   return (
     <form
       className="flex flex-1 flex-col gap-7 px-5 pt-3"
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ language, name: name.trim(), contacts: contacts.filter((c) => isValidWhatsAppNumber(c.number)) });
+        if (invalid) {
+          setShowAll(true);
+          setNameTouched(true);
+          setSaved(false);
+          focusFirstInvalid();
+          return;
+        }
+        const cleaned = contactsToSave(contacts);
+        onSave({ language, name: cleanName(name), contacts: cleaned });
+        setName(cleanName(name));
+        setContacts(cleaned);
+        setShowAll(false);
         setSaved(true);
       }}
     >
@@ -56,18 +73,28 @@ export function SettingsView({ settings, status, onSave, onBack }: SettingsViewP
         />
       </section>
 
+      {showAll && invalid && (
+        <p role="alert" className="rounded-2xl bg-red-500/10 px-4 py-3 text-base font-semibold text-red-800 dark:text-red-300">
+          {t.errFixFields}
+        </p>
+      )}
+
       <NameField
         value={name}
         onChange={(v) => {
           setName(v);
           setSaved(false);
         }}
+        onBlur={() => setNameTouched(true)}
+        error={nameTouched || showAll ? nameError : null}
       />
 
       <section className="flex flex-col gap-2.5">
         <SectionLabel>{t.contactsLabel}</SectionLabel>
         <ContactsEditor
           contacts={contacts}
+          errors={contactErrors}
+          showAll={showAll}
           onChange={(c) => {
             setContacts(c);
             setSaved(false);

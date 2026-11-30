@@ -3,11 +3,11 @@
 import { useState } from "react";
 import type { Language } from "@/core";
 import { ONBOARD_GREETING, ONBOARD_GREETING_ROMAN } from "@/i18n";
-import { isValidWhatsAppNumber } from "@/lib/whatsapp";
+import { cleanName, contactsToSave, hasErrors, validateContact, validateName } from "@/lib/validation";
 import type { Contact, Settings } from "@/lib/storage";
 import { useI18n } from "./I18nProvider";
 import { LanguagePicker } from "./LanguagePicker";
-import { ContactsEditor, NameField } from "./ProfileForm";
+import { ContactsEditor, NameField, focusFirstInvalid } from "./ProfileForm";
 import { BackButton, Button, StickyActions } from "./ui";
 
 interface OnboardingProps {
@@ -23,10 +23,19 @@ export function Onboarding({ settings, onLanguage, onFinish }: OnboardingProps) 
   const [picked, setPicked] = useState<Language | null>(null);
   const [name, setName] = useState("");
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [nameTouched, setNameTouched] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+
+  const nameError = validateName(name);
+  const contactErrors = contacts.map(validateContact);
 
   const finish = (withContacts: boolean) => {
-    const cleaned = withContacts ? contacts.filter((c) => isValidWhatsAppNumber(c.number)) : [];
-    onFinish({ name: name.trim(), contacts: cleaned, onboarded: true, language: picked ?? settings.language });
+    if (withContacts && hasErrors(contactErrors)) {
+      setShowAll(true);
+      focusFirstInvalid();
+      return;
+    }
+    onFinish({ name: cleanName(name), contacts: withContacts ? contactsToSave(contacts) : [], onboarded: true, language: picked ?? settings.language });
   };
 
   const progress = (
@@ -71,9 +80,19 @@ export function Onboarding({ settings, onLanguage, onFinish }: OnboardingProps) 
         <BackButton label={t.back} onClick={() => setStep(0)} />
         {progress}
         <h1 className="text-[2rem] font-bold leading-tight">{t.namePrompt}</h1>
-        <NameField value={name} onChange={setName} />
+        <NameField value={name} onChange={setName} onBlur={() => setNameTouched(true)} error={nameTouched ? nameError : null} />
         <StickyActions>
-          <Button onClick={() => setStep(2)} className="w-full">
+          <Button
+            onClick={() => {
+              if (nameError) {
+                setNameTouched(true);
+                focusFirstInvalid();
+                return;
+              }
+              setStep(2);
+            }}
+            className="w-full"
+          >
             {t.nextStep}
           </Button>
         </StickyActions>
@@ -89,7 +108,12 @@ export function Onboarding({ settings, onLanguage, onFinish }: OnboardingProps) 
         <h1 className="text-[2rem] font-bold leading-tight">{t.contactsPrompt}</h1>
         <p className="mt-2 text-lg leading-snug text-muted">{t.contactsHint}</p>
       </div>
-      <ContactsEditor contacts={contacts} onChange={setContacts} />
+      {showAll && hasErrors(contactErrors) && (
+        <p role="alert" className="rounded-2xl bg-red-500/10 px-4 py-3 text-base font-semibold text-red-800 dark:text-red-300">
+          {t.errFixFields}
+        </p>
+      )}
+      <ContactsEditor contacts={contacts} onChange={setContacts} errors={contactErrors} showAll={showAll} />
       <StickyActions>
         <Button onClick={() => finish(true)} className="w-full">
           {t.finish}

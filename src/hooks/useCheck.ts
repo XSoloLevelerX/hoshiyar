@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { MAX_DURATION_MS, MIN_STT_CONFIDENCE, MIN_WORDS, countWords, type Language } from "@/core";
-import { judgeAudio } from "@/lib/audioQuality";
+import { MAX_NOTE_FILE_BYTES, judgeAudio, looksLikeAudio, wavDurationSeconds } from "@/lib/audioQuality";
 import { classifyTranscript, type ClientResult } from "@/lib/classifyClient";
 import { toWav16kMono } from "@/lib/wav";
 import { isAndroid, useSpeechRecognition } from "./useSpeechRecognition";
 import { useRecorder } from "./useRecorder";
 import type { ServiceStatus } from "./useStatus";
 
-export type Problem = "tooShort" | "tooNoisy" | "micDenied" | "unsupported" | "error";
+export type Problem = "tooShort" | "tooNoisy" | "micDenied" | "unsupported" | "audioTooLong" | "audioInvalid" | "error";
 
 export type Phase =
   | { kind: "idle" }
@@ -152,12 +152,19 @@ export function useCheck({ language, status, onChecked }: Options) {
   const submitAudioFile = useCallback(
     async (file: File) => {
       if (busy.current || !latest.current.status.stt) return;
+      if (!looksLikeAudio(file) || file.size === 0) return setPhase({ kind: "problem", problem: "audioInvalid", transcript: "" });
+      if (file.size > MAX_NOTE_FILE_BYTES) return setPhase({ kind: "problem", problem: "audioTooLong", transcript: "" });
       busy.current = true;
       setPhase({ kind: "working", stage: "listening", transcript: "" });
       try {
-        const wav = await toWav16kMono(file);
-        if (wav.size > MAX_UPLOAD_BYTES || wav.size > (MAX_DURATION_MS / 1000) * 32_000 + 1024) {
-          return setPhase({ kind: "problem", problem: "error", transcript: "" });
+        let wav: Blob;
+        try {
+          wav = await toWav16kMono(file);
+        } catch {
+          return setPhase({ kind: "problem", problem: "audioInvalid", transcript: "" });
+        }
+        if (wavDurationSeconds(wav.size) > MAX_DURATION_MS / 1000 || wav.size > MAX_UPLOAD_BYTES) {
+          return setPhase({ kind: "problem", problem: "audioTooLong", transcript: "" });
         }
         const form = new FormData();
         form.append("audio", wav, "voice-note.wav");

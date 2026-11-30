@@ -65,7 +65,9 @@ The header pill shows "Offline AI mode" or "Sarvam + AI mode". Missing keys show
 | `SITE_URL` | Public URL for link previews, e.g. `https://hoshiyar.vercel.app` (on Vercel it defaults to the project URL) |
 
 ## Tests
-`npm test` (Vitest: core, accuracy gate, routes, webhooks), `npm run lint`, `npm run typecheck`, `npm run build`.
+- `npm test`: Vitest unit tests (engine, accuracy gate, API routes, webhooks, input validation).
+- `npm run test:e2e`: Playwright end-to-end tests on a phone and a desktop viewport, including input-validation flows, the API contract, security headers and an axe WCAG 2.1 AA scan (needs `npm run build` first; uses your installed Chrome locally).
+- `npm run check`: lint, typecheck, unit tests, build and end-to-end tests in one go. CI runs all of this plus a dependency audit and a Docker build on every push.
 
 ## Structure
 `src/core` pure engine · `src/server` providers, API plumbing · `src/app` pages and routes · `src/components`, `src/hooks`, `src/i18n`, `src/lib` UI · `public/embed.js` widget · `docs/` integration and architecture.

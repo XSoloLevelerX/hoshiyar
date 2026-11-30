@@ -10,3 +10,8 @@ graphify-out
 !README.md
 Dockerfile
 docker-compose.yml
+e2e
+playwright.config.ts
+test-results
+playwright-report
+.vercel

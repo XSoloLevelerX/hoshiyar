@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { MAX_DURATION_MS } from "@/core";
 import { useI18n } from "./I18nProvider";
 import { MicIcon } from "./icons";
@@ -29,6 +29,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
  * anywhere on the page (or Space/Enter on the button itself).
  */
 export function HoldButton({ active, level, seconds, disabled, onStart, onEnd }: HoldButtonProps) {
+  const hintId = useId();
   const { t } = useI18n();
   const maxSeconds = MAX_DURATION_MS / 1000;
   const [history, setHistory] = useState<number[]>(() => Array<number>(BARS).fill(0));
@@ -104,7 +105,8 @@ export function HoldButton({ active, level, seconds, disabled, onStart, onEnd }:
             ? "h-24 w-full max-w-sm gap-4 rounded-full px-6 shadow-lift ring-4 ring-accent/30"
             : "h-52 w-52 flex-col gap-2 rounded-full shadow-[0_24px_50px_-16px_rgb(var(--ink)/0.55)] ring-[10px] ring-surface hover:scale-[1.02] active:scale-[0.97]"
         }`}
-        aria-label={t.micHoldLabel}
+        aria-label={active ? t.holdRelease : undefined}
+        aria-describedby={hintId}
         aria-pressed={active}
         disabled={disabled}
         onPointerDown={pointerDown}
@@ -139,6 +141,9 @@ export function HoldButton({ active, level, seconds, disabled, onStart, onEnd }:
           </>
         )}
       </button>
+      <span id={hintId} className="sr-only">
+        {t.micHoldLabel}
+      </span>
     </div>
   );
 }

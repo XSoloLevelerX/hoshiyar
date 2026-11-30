@@ -9,6 +9,10 @@ import { HoldButton } from "./HoldButton";
 import { KeyboardIcon, PhoneIcon, ShieldIcon, UploadIcon, WifiOffIcon } from "./icons";
 import { Button, IconTile, KeyBadge, ListGroup, ListRowButton } from "./ui";
 
+/** Same limit the server enforces on a check. */
+const MAX_TYPED_CHARS = 2000;
+const CHARS_WARN_AT = 200;
+
 interface HomeViewProps {
   status: ServiceStatus;
   recording: boolean;
@@ -111,9 +115,13 @@ export function HomeView({
               onChange={(e) => setText(e.target.value)}
               placeholder={t.typePlaceholder}
               rows={4}
-              maxLength={2000}
+              maxLength={MAX_TYPED_CHARS}
+              aria-describedby="type-count"
               className="w-full resize-none rounded-2xl bg-fill/70 p-4 text-lg leading-snug outline-none ring-1 ring-ink/10 placeholder:text-muted/80 focus:bg-surface focus:ring-2 focus:ring-accent"
             />
+            <p id="type-count" className={`px-1 text-sm tabular-nums ${MAX_TYPED_CHARS - text.length <= CHARS_WARN_AT ? "font-semibold text-red-700 dark:text-red-400" : "text-muted"}`} aria-live="polite">
+              {MAX_TYPED_CHARS - text.length <= CHARS_WARN_AT ? fmt(t.charsLeft, { n: String(MAX_TYPED_CHARS - text.length) }) : ""}
+            </p>
             <div className="flex gap-2">
               <Button type="submit" disabled={!text.trim()} className="flex-1">
                 {t.checkText}
