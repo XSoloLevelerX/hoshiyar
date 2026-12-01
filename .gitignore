@@ -16,3 +16,8 @@ node_modules
 !.env.example
 test-results
 playwright-report
+
+# Local working notes (not part of the project)
+CLAUDE.md
+CLAUDE_CODE_PROMPT.md
+TODO.md

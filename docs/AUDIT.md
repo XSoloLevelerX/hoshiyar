@@ -56,4 +56,4 @@ Automated coverage now: 336 unit tests; 32 Playwright scenarios × phone and des
 3. **GitHub**: done. Private repo `XSoloLevelerX/hoshiyar`, all commits pushed. **Make it public before you submit** (the hackathon requires a public repo): `gh repo edit --visibility public --accept-visibility-change-consequences`.
 4. **Deploy**: follow `docs/DEPLOY.md` (Vercel), set the keys and `SITE_URL`, open `/api/v1/health`.
 5. **Docker**: the image builds from a clean checkout. CI ran `npm ci`, lint, typecheck, tests, build and `docker build` on GitHub, and every step passed. The one step not yet run is starting the container and opening the page (`docker compose up`); do it once on any machine before you submit.
-6. **Submission assets**: pitch deck drafted (private Claude artifact; fill the bracketed placeholders, then export PDF); demo video script in `docs/DEMO_SCRIPT.md`; record, upload unlisted, fill the form (see TODO.md).
+6. **Submission assets**: pitch deck drafted (fill the bracketed placeholders, then export PDF); demo video script in `docs/DEMO_SCRIPT.md`; record, upload unlisted, fill the form (see TODO.md).
